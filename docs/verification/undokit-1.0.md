@@ -33,7 +33,12 @@ author workflow and dependencies for subsequent milestones.
 - Four focused UI tests passed. They exercised Write’s **Edit → History** menu,
   native Undo and Redo for typing, deletion and semantic emphasis, the
   Research About panel and the Composer preview.
-- All six Ruby test files passed, covering 43 tests. The localization check passed.
+- All six Ruby test files passed, covering 44 tests. The localization check passed.
+- Verification also used Xcode's normal DerivedData location with user script
+  sandboxing enabled. The standalone wrapper built unsigned and then signed
+  Release apps in the same build directory. Signing and runtime checks passed
+  on the finished apps. The wrapper checks a new copy before replacing an
+  existing app.
 - Signed standalone builds of Write, Research and Composer passed the
   embedding, load path, resource and signing checks.
   `bash scripts/check-history-runtime.sh FRAMEWORK_DIRECTORY` passed with

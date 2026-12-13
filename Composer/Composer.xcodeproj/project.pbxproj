@@ -182,7 +182,6 @@
 				A15AE24B3057244C001B9E7B /* Frameworks */,
 				A15AE24C3057244C001B9E7B /* Resources */,
 				A1CCD2F83057449E004B4721 /* Embed XPC Services */,
-				D80000000000000000000001 /* Embed standalone Kits */,
 			);
 			buildRules = (
 			);
@@ -349,35 +348,6 @@
 			);
 		};
 /* End PBXResourcesBuildPhase section */
-
-/* Begin PBXShellScriptBuildPhase section */
-		D80000000000000000000001 /* Embed standalone Kits */ = {
-			isa = PBXShellScriptBuildPhase;
-			alwaysOutOfDate = 1;
-			inputPaths = (
-				"$(SRCROOT)/../scripts/embed-standalone-frameworks.sh",
-				"$(BUILT_PRODUCTS_DIR)/FolioKit.framework",
-				"$(BUILT_PRODUCTS_DIR)/WriteKit.framework",
-				"$(BUILT_PRODUCTS_DIR)/ResearchKit.framework",
-				"$(BUILT_PRODUCTS_DIR)/ComposerKit.framework",
-				"$(BUILT_PRODUCTS_DIR)/UndoKit.framework",
-				"$(BUILT_PRODUCTS_DIR)/TypographyKit.framework",
-			);
-			name = "Embed standalone Kits";
-			outputPaths = (
-				"$(TARGET_BUILD_DIR)/$(FRAMEWORKS_FOLDER_PATH)/FolioKit.framework",
-				"$(TARGET_BUILD_DIR)/$(FRAMEWORKS_FOLDER_PATH)/WriteKit.framework",
-				"$(TARGET_BUILD_DIR)/$(FRAMEWORKS_FOLDER_PATH)/ResearchKit.framework",
-				"$(TARGET_BUILD_DIR)/$(FRAMEWORKS_FOLDER_PATH)/ComposerKit.framework",
-				"$(TARGET_BUILD_DIR)/$(FRAMEWORKS_FOLDER_PATH)/UndoKit.framework",
-				"$(TARGET_BUILD_DIR)/$(FRAMEWORKS_FOLDER_PATH)/TypographyKit.framework",
-			);
-			shellPath = /bin/bash;
-			shellScript = (
-				"\"${SRCROOT}/../scripts/embed-standalone-frameworks.sh\"",
-			);
-		};
-/* End PBXShellScriptBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
 		A15AE24A3057244C001B9E7B /* Sources */ = {

@@ -6,6 +6,7 @@ require 'minitest/autorun'
 require 'fileutils'
 require 'tmpdir'
 require_relative '../check-standalone-app'
+require_relative '../assemble-standalone-app'
 
 class StandaloneAppCheckTest < Minitest::Test
   def test_parses_dependencies_with_spaces_and_both_architectures
@@ -136,6 +137,36 @@ class StandaloneAppCheckTest < Minitest::Test
       _output, error, status = Open3.capture3('bash', wrapper, 'Write', '--derived-data', directory, '--unsigned')
       refute status.success?
       assert_match(/separate DerivedData path/, error)
+    end
+  end
+
+  def test_standalone_assembly_refreshes_whole_kits_only_after_all_are_available
+    Dir.mktmpdir('folio standalone ') do |directory|
+      products = File.join(directory, 'Debug-standalone-inputs')
+      FileUtils.mkdir_p(File.join(products, 'Write.app/Contents'))
+      app = File.join(directory, 'Debug-standalone/Write.app')
+      assembly = StandaloneAppAssembly.new(app, unsigned: true)
+      def assembly.normalize(binary)
+        raise "Missing binary: #{binary}" unless File.file?(binary)
+      end
+      def assembly.finish(*) end
+      StandaloneAppCheck::KITS.each do |kit|
+        folder = File.join(products, "#{kit}.framework/Versions/A")
+        FileUtils.mkdir_p(folder)
+        File.write(File.join(folder, kit), 'original')
+      end
+      assembly.run
+      refute File.exist?(File.join(products, 'Write.app/Contents/Frameworks'))
+      binary = 'FolioKit.framework/Versions/A/FolioKit'
+      embedded = File.join(app, 'Contents/Frameworks', binary)
+      File.write(File.join(products, binary), 'updated')
+      missing = File.join(products, 'UndoKit.framework/Versions/A/UndoKit')
+      File.unlink(missing)
+      assert_raises(RuntimeError) { assembly.run }
+      assert_equal 'original', File.read(embedded)
+      File.write(missing, 'restored')
+      assembly.run
+      assert_equal 'updated', File.read(embedded)
     end
   end
 end

@@ -52,7 +52,7 @@ module UndoKit
   def stage
     pin(ENV.fetch('SCRIPT_INPUT_FILE_1'))
     source = ENV.fetch('SCRIPT_INPUT_FILE_0')
-    Dir.mktmpdir('UndoKit-', ENV.fetch('SCRIPT_OUTPUT_FILE_2')) do |tmp|
+    Dir.mktmpdir('UndoKit-', ENV.fetch('TARGET_TEMP_DIR')) do |tmp|
       copy = File.join(tmp, 'UndoKit.xcframework')
       # SwiftPM leaves AppleDouble sidecars on some volumes. Do not mutate
       # the shared cache or copy any unverified files from it after validation.
@@ -61,14 +61,13 @@ module UndoKit
       mac = File.join(copy, 'macos-arm64_x86_64')
       %w[UndoKit.framework dSYMs/UndoKit.framework.dSYM].each_with_index do |name, index|
         destination = ENV.fetch("SCRIPT_OUTPUT_FILE_#{index}")
-        FileUtils.mkdir_p(destination)
-        run('/usr/bin/rsync', '-a', '--delete', "#{mac}/#{name}/", "#{destination}/")
+        # Xcode grants write access to the declared bundle path. Move each
+        # complete directory into place after verifying its contents.
+        File.rename(destination, File.join(tmp, File.basename(name))) if File.exist?(destination)
+        File.rename(File.join(mac, name), destination)
       end
     end
   end
 end
 
-if __FILE__ == $PROGRAM_NAME
-  FileUtils.mkdir_p(ENV.fetch('SCRIPT_OUTPUT_FILE_2'))
-  UndoKit.stage
-end
+UndoKit.stage if __FILE__ == $PROGRAM_NAME

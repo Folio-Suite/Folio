@@ -560,7 +560,6 @@
 			outputPaths = (
 				"$(BUILT_PRODUCTS_DIR)/UndoKit.framework",
 				"$(DWARF_DSYM_FOLDER_PATH)/UndoKit.framework.dSYM",
-				"$(DERIVED_FILE_DIR)/UndoKitVerification",
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/bash;

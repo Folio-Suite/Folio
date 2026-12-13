@@ -20,8 +20,10 @@ references provide the single link and embed path. Linking a package product
 as well would let Xcode embed an extra copy in the shared Suite.
 
 The [build verifier](../../scripts/undokit.rb) removes AppleDouble
-sidecars from a private copy of the resolved artifact. It leaves the package
-cache untouched. It requires a valid sealed XCFramework, the approved Apple
+sidecars from a private copy of the resolved artifact in WriteKit's target
+temporary directory. The sandboxed script moves complete verified bundles to
+its two declared outputs and leaves the package cache untouched.
+It requires a valid sealed XCFramework, the approved Apple
 Distribution identity, team, leaf certificate fingerprint, code directory hash
 and secure timestamp. A mismatch stops the build. Subsequent local signing and
 standalone load path normalization apply only to the staged products.
@@ -29,7 +31,8 @@ standalone load path normalization apply only to the staged products.
 The installed Suite shares one framework in `/Library/Frameworks`. During a
 Suite archive, WriteKit copies the verified framework beside the five owned Kits.
 The development signing step signs those final copies in Xcode's staging directory.
-Each standalone app embeds one in `Contents/Frameworks`. Both keep the models and privacy
+The [standalone wrapper](../../scripts/build-standalone.sh) embeds one copy in
+each app's `Contents/Frameworks` after Xcode builds the Kits. Both layouts keep the models and privacy
 manifest inside UndoKit. Verify both architectures and exercise [runtime
 identity](../../scripts/check-history-runtime.sh) when changing the pin.
 See [release numbering](../release-numbering.md) for archived candidate rules.
