@@ -5,7 +5,7 @@ require 'tmpdir'
 require 'fileutils'
 require 'open3'
 require 'json'
-require_relative '../undokit-binary'
+require_relative '../undokit'
 
 class ReleaseTest < Minitest::Test
   def setup
@@ -14,9 +14,9 @@ class ReleaseTest < Minitest::Test
     FileUtils.mkdir_p(File.join(@repo, 'Config'))
     File.write(File.join(@repo, 'Config/Version.xcconfig'), "MARKETING_VERSION = 0.1.0\nCURRENT_PROJECT_VERSION = 1\n")
     system('git', 'init', '-q', @repo, exception: true)
-    @manifest = File.join(@repo, 'Packages/UndoKitBinary/Package.swift')
+    @manifest = File.join(@repo, 'Packages/UndoKit/Package.swift')
     FileUtils.mkdir_p(File.dirname(@manifest))
-    FileUtils.cp(File.expand_path('../../Packages/UndoKitBinary/Package.swift', __dir__), @manifest)
+    FileUtils.cp(File.expand_path('../../Packages/UndoKit/Package.swift', __dir__), @manifest)
     tool = File.join(@temporary, 'dwarfdump')
     File.write(tool, "#!/bin/sh\ncat \"$2\"\n")
     FileUtils.chmod(0755, tool)
@@ -62,7 +62,7 @@ class ReleaseTest < Minitest::Test
       version, build = name == 'UndoKit' ? binary : [suite_version, suite_build]
       FileUtils.mkdir_p(File.dirname(path))
       if name == 'UndoKit'
-        File.write(File.join(products, bundle, name), UndoKitBinary::UUIDS.map { |id| "UUID: #{id}\n" }.join)
+        File.write(File.join(products, bundle, name), UndoKit::UUIDS.map { |id| "UUID: #{id}\n" }.join)
       end
       File.write(path, <<~XML)
         <?xml version="1.0" encoding="UTF-8"?>
@@ -106,11 +106,11 @@ class ReleaseTest < Minitest::Test
   def test_prepare_records_pinned_undokit_identity
     succeeds('prepare', '--products', make_products, '--output', @candidate)
     candidate = JSON.parse(File.read(File.join(@candidate, 'release.json')))
-    assert_equal UndoKitBinary.identity, candidate['undokit']
+    assert_equal UndoKit.identity, candidate['undokit']
   end
 
   def test_rejects_an_unapproved_binary_checksum
-    File.write(@manifest, File.read(@manifest).sub(UndoKitBinary::SHA256, '0' * 64))
+    File.write(@manifest, File.read(@manifest).sub(UndoKit::SHA256, '0' * 64))
     output, status = cli('verify', '--products', make_products)
     refute status.success?
     assert_includes output, 'Unexpected UndoKit binary pin'

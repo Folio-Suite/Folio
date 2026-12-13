@@ -20,6 +20,14 @@ The Write, Research, and Composer projects retain their applications, services, 
 
 The four Core Kits share an Xcode project, not a public module or domain model. Each framework keeps its deliberate public interface. Implementation declarations remain owned by their framework, and callers use public interfaces. Internal implementation groupings can be extracted into separate libraries only when actual reuse or a measured build/testing benefit supports that boundary.
 
+## Framework links
+
+Each app links the four Core Kits. Write and WriteKit also link the same
+[UndoKit framework](../adr/0021-signed-undokit-binary.md). Research and Composer
+receive it through WriteKit. WriteKit and ResearchKit use FolioKit.
+ComposerKit links TypographyKit. The three diagnostic XPC services use
+Foundation and have no Kit dependencies.
+
 ## Finding interfaces and resources
 
 Follow [ADR 0017](../adr/0017-discoverable-swift-interfaces-and-resources.md)

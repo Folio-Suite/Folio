@@ -17,10 +17,15 @@ author workflow and dependencies for subsequent milestones.
   the binary target and the build verified the signed artifact. Public Swift
   consumers compiled for arm64 and x86_64. Resource checks include the
   History V1 and V2 models, privacy manifest and browser scene.
-- An unsigned Release archive of the Folio scheme included all three apps.
-  The archived UndoKit dSYM contained both approved architecture UUIDs.
-  Xcode emitted warnings about imports in generated Core Data declarations
-  and the linker reported ambiguous atoms in the Defaults package.
+- Signed and unsigned Release archives of the Folio scheme contained three
+  apps, three nested XPC services and six shared Kits. Both slices of all
+  twelve executables matched their dSYMs. The signed archive passed team,
+  Hardened Runtime and library validation checks. Xcode still warned about
+  imports in generated Core Data declarations. Unlinking the unused SwiftPM
+  libraries eliminated the Defaults linker warning.
+- All three signed services answered the diagnostic probe in separate processes
+  without installed Kits. The shared and standalone Debug and Release builds
+  contained no SwiftPM product frameworks. Each standalone app embedded six Kits.
 - All 104 non-UI tests in the Folio plan passed with development signing.
   Tests cover stale previews, cancellation, a checkpoint beyond the first page,
   gaps, reversal of a split, mixed formatting and reordering, atomic
@@ -28,7 +33,7 @@ author workflow and dependencies for subsequent milestones.
 - Four focused UI tests passed. They exercised Write’s **Edit → History** menu,
   native Undo and Redo for typing, deletion and semantic emphasis, the
   Research About panel and the Composer preview.
-- All six Ruby test files passed, covering 40 tests. The localization check passed.
+- All six Ruby test files passed, covering 43 tests. The localization check passed.
 - Signed standalone builds of Write, Research and Composer passed the
   embedding, load path, resource and signing checks.
   `bash scripts/check-history-runtime.sh FRAMEWORK_DIRECTORY` passed with

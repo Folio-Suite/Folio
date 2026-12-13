@@ -32,9 +32,9 @@ distribution work resumes. Retain historical candidate identities unchanged.
 Select an approved major version in development, a minor line at beta, and
 an exact tag for release engineering. Every build uses an exact binary pin.
 When upgrading, verify the upstream release manifest and change the URL and
-checksum in [Package.swift](../Packages/UndoKitBinary/Package.swift) together
+checksum in [Package.swift](../Packages/UndoKit/Package.swift) together
 with the source revision, version, build, signer, code directory hash and Mac
-UUIDs in [the verifier](../scripts/undokit-binary.rb). Recheck both layouts
+UUIDs in [the verifier](../scripts/undokit.rb). Recheck both layouts
 and retain the matching dSYM. See [ADR 0021](adr/0021-signed-undokit-binary.md).
 
 Close Xcode before editing project or scheme files, validate complete replacements,

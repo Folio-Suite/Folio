@@ -23,4 +23,5 @@ ENABLE_CODE_COVERAGE[config=Release] = NO
 INFOPLIST_KEY_NSHumanReadableCopyright = Copyright © 2026 the Folio Project
 
 // Shared Kits in the traditional Suite installation.
-LD_RUNPATH_SEARCH_PATHS = $(inherited) /Library/Frameworks
+FOLIO_SHARED_FRAMEWORKS_DIR = /Library/Frameworks
+LD_RUNPATH_SEARCH_PATHS = $(inherited) $(FOLIO_SHARED_FRAMEWORKS_DIR)

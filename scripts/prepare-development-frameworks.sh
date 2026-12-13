@@ -41,7 +41,13 @@ if [[ "$identity" == - ]]; then
     exit 1
 fi
 
-products="${BUILT_PRODUCTS_DIR:?Missing build products directory}"
+if [[ "${ACTION:-}" == install && "${DEPLOYMENT_LOCATION:-}" == YES ]]; then
+    # The archive contains a separate copy of UndoKit. Sign the final six
+    # frameworks together in Xcode's staging directory.
+    products="${DSTROOT:?Missing install staging directory}${FOLIO_SHARED_FRAMEWORKS_DIR:?Missing shared framework path}"
+else
+    products="${BUILT_PRODUCTS_DIR:?Missing build products directory}"
+fi
 for kit in FolioKit WriteKit ResearchKit ComposerKit TypographyKit UndoKit; do
     framework="${products}/${kit}.framework"
     [[ -d "$framework" ]] || continue

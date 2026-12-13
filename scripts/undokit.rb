@@ -8,7 +8,7 @@ require 'tmpdir'
 
 # SwiftPM verifies the archive. Check the publisher and sealed contents of
 # the resolved artifact before making its Mac slice visible to any linker.
-module UndoKitBinary
+module UndoKit
   TEAM = 'FT9KDL728H'.freeze
   CERTIFICATE = 'b2cb2851074eb70fbdf5f64410606c83341d088f7874934f565f429eb0cef6b8'.freeze
   CDHASH = '0cfdd898209062d42fad408da33dd4319883fa0017126ddd6a7f4b2e5a354f68'.freeze
@@ -70,5 +70,5 @@ end
 
 if __FILE__ == $PROGRAM_NAME
   FileUtils.mkdir_p(ENV.fetch('SCRIPT_OUTPUT_FILE_2'))
-  UndoKitBinary.stage
+  UndoKit.stage
 end

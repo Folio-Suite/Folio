@@ -5,7 +5,7 @@
 import PackageDescription
 
 let package = Package(
-    name: "UndoKitBinary",
+    name: "UndoKit",
     platforms: [.macOS(.v14)],
     products: [.library(name: "UndoKit", targets: ["UndoKit"])],
     targets: [

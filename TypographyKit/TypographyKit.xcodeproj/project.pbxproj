@@ -7,10 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
-		0C4D6A7ABCC5B440D674CD34 /* Algorithms in Frameworks */ = {isa = PBXBuildFile; productRef = EC1E8AA54C8ED01775A9E11D /* Algorithms */; };
 		B13000000000000000000001 /* TypographyKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = A120CDD4306A0BBA0097A0D5 /* TypographyKit.framework */; };
-		BC308AD7855DA164A53D64DD /* Collections in Frameworks */ = {isa = PBXBuildFile; productRef = 8D55A1276C0B73E7FF5D4C07 /* Collections */; };
-		DD6AFE6EAA3FFCBCEE403505 /* Defaults in Frameworks */ = {isa = PBXBuildFile; productRef = C18EE6C2A496A9A94264DBB4 /* Defaults */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -46,9 +43,6 @@
 		A120CDD1306A0BBA0097A0D5 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			files = (
-				DD6AFE6EAA3FFCBCEE403505 /* Defaults in Frameworks */,
-				BC308AD7855DA164A53D64DD /* Collections in Frameworks */,
-				0C4D6A7ABCC5B440D674CD34 /* Algorithms in Frameworks */,
 			);
 		};
 		B13000000000000000000004 /* Frameworks */ = {
@@ -108,11 +102,6 @@
 				A120CDD6306A0BBA0097A0D5 /* TypographyKit */,
 			);
 			name = TypographyKit;
-			packageProductDependencies = (
-				C18EE6C2A496A9A94264DBB4 /* Defaults */,
-				8D55A1276C0B73E7FF5D4C07 /* Collections */,
-				EC1E8AA54C8ED01775A9E11D /* Algorithms */,
-			);
 			productName = TypographyKit;
 			productReference = A120CDD4306A0BBA0097A0D5 /* TypographyKit.framework */;
 			productType = "com.apple.product-type.framework";
@@ -547,21 +536,6 @@
 			isa = XCSwiftPackageProductDependency;
 			package = 719AA2288F142FBB17427F73 /* XCRemoteSwiftPackageReference "SwiftLintPlugins" */;
 			productName = "plugin:SwiftLintBuildToolPlugin";
-		};
-		8D55A1276C0B73E7FF5D4C07 /* Collections */ = {
-			isa = XCSwiftPackageProductDependency;
-			package = EFA2C16C6143D16C29DB60E6 /* XCRemoteSwiftPackageReference "swift-collections" */;
-			productName = Collections;
-		};
-		C18EE6C2A496A9A94264DBB4 /* Defaults */ = {
-			isa = XCSwiftPackageProductDependency;
-			package = 3780AF5330A6EF0FDE99BFCC /* XCRemoteSwiftPackageReference "Defaults" */;
-			productName = Defaults;
-		};
-		EC1E8AA54C8ED01775A9E11D /* Algorithms */ = {
-			isa = XCSwiftPackageProductDependency;
-			package = 56C08FB7A88C032127DC8E1D /* XCRemoteSwiftPackageReference "swift-algorithms" */;
-			productName = Algorithms;
 		};
 		EF92B47D70FB269DDFC3B049 /* SwiftLintBuildToolPlugin */ = {
 			isa = XCSwiftPackageProductDependency;

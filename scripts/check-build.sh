@@ -33,7 +33,11 @@ xcodebuild -workspace "$PWD/Folio.xcworkspace" -scheme Folio -configuration Debu
 products="$build_dir/Build/Products/Debug"
 for app in Write Research Composer; do
     test -x "$products/$app.app/Contents/MacOS/$app"
-    test -z "$(find "$products/$app.app" -name UndoKit.framework -print -quit)"
+    embedded=$(find "$products/$app.app" \( -name '*.framework' -o -name '*.dylib' \) -print -quit)
+    if [[ -n "$embedded" ]]; then
+        echo "Unexpected embedded Suite runtime: $embedded" >&2
+        exit 1
+    fi
 done
 for kit in FolioKit WriteKit ResearchKit ComposerKit UndoKit TypographyKit; do
     test -f "$products/${kit}.framework/Versions/A/${kit}"
@@ -42,10 +46,10 @@ for app in Write Research Composer; do
     test -x "$products/$app.app/Contents/XPCServices/${app}XPCService.xpc/Contents/MacOS/${app}XPCService"
 done
 test -f "$products/WriteKit.framework/Resources/Base.lproj/Editor.storyboardc/HistoryBrowser.nib"
-ruby -r ./scripts/undokit-binary - "$products" <<'RUBYSYMBOLS'
+ruby -r ./scripts/undokit - "$products" <<'RUBYSYMBOLS'
 symbols = File.join(ARGV.first, 'UndoKit.framework.dSYM/Contents/Resources/DWARF/UndoKit')
-ids = UndoKitBinary.run('dwarfdump', '--uuid', symbols).scan(/^UUID: ([A-F0-9-]+)/).flatten
-abort 'Missing or mismatched UndoKit debug symbols' unless ids.sort == UndoKitBinary::UUIDS.sort
+ids = UndoKit.run('dwarfdump', '--uuid', symbols).scan(/^UUID: ([A-F0-9-]+)/).flatten
+abort 'Missing or mismatched UndoKit debug symbols' unless ids.sort == UndoKit::UUIDS.sort
 RUBYSYMBOLS
 bash TypographyKit/Tests/run.sh "$products"
 ruby scripts/check-kit-interfaces.rb "$products"

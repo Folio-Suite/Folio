@@ -5,7 +5,7 @@ SPDX-License-Identifier: MIT
 
 # Working on Folio
 
-Clone Folio normally. The four domain frameworks and their unit tests live under `Core/`. TypographyKit is the fifth Suite-owned framework. Xcode resolves the signed UndoKit 1.0.0 build 5 XCFramework through [UndoKitBinary](Packages/UndoKitBinary/Package.swift) on the first build.
+Clone Folio normally. The four domain frameworks and their unit tests live under `Core/`. TypographyKit is the fifth Suite-owned framework. Xcode resolves the signed UndoKit 1.0.0 build 5 XCFramework through [UndoKit](Packages/UndoKit/Package.swift) on the first build.
 
 Open **Folio.xcworkspace**. Use the shared **Write**, **Research**, or **Composer** scheme to run an application, **Core** for the four domain frameworks, and **Folio** for the entire Suite. Each app uses all six frameworks. See [ADR 0021](docs/adr/0021-signed-undokit-binary.md) for the shared and standalone layouts.
 
@@ -162,11 +162,13 @@ to the same absolute path. Framework development and scale probes live in
 
 Each project uses Up to Next Major Version requirements with minimum versions
 Defaults 9.0.9, swift-collections 1.7.1, swift-algorithms 1.2.1,
-and SwiftLintPlugins 0.65.1. Applications and frameworks link the library products;
-all native targets run the SwiftLint build plugin. Commit resolved package files
-with deliberate upgrades. Use Defaults for preferences, Collections for suitable
-data structures, and Algorithms for suitable sequence operations as those needs
-arise. Adding a dependency does not imply a new preference or feature.
+and SwiftLintPlugins 0.65.1. All native targets run the SwiftLint build plugin.
+Keep the three libraries available in Xcode and commit resolved package files
+with deliberate upgrades. Link a product only to a target that imports it.
+Use Defaults for preferences, Collections for suitable data structures, and
+Algorithms for suitable sequence operations as those needs arise.
+When adding the first use, check both distribution layouts and update the
+runtime inventory checks if Xcode needs to embed a library.
 
 `.swiftlint.yml` adapts the maintainer's KitchenMemory configuration for AppKit
 and the Folio source layout. Each project directory has a small `.swiftlint.yml`

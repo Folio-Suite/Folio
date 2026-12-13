@@ -72,6 +72,36 @@ class StandaloneAppCheckTest < Minitest::Test
     end
   end
 
+  def test_service_runpath_on_only_one_app_slice_is_rejected
+    check = StandaloneAppCheck.new('/tmp/Write.app', unsigned: true)
+    def check.capture(*command)
+      return '' unless command.include?('-l')
+      paths = "cmd LC_RPATH\ncmdsize 48\npath @executable_path/../Frameworks (offset 12)\n"
+      paths += "cmd LC_RPATH\ncmdsize 64\npath @executable_path/../../../../Frameworks (offset 12)\n" if command.include?('x86_64')
+      paths
+    end
+    error = assert_raises(RuntimeError) do
+      check.verify_binary(__FILE__, required_runpath: '@executable_path/../Frameworks')
+    end
+    assert_match(/x86_64.*runpath escapes app/, error.message)
+  end
+
+  def test_unused_package_product_is_rejected_alongside_the_six_kits
+    Dir.mktmpdir do |directory|
+      app = File.join(directory, 'Write.app')
+      frameworks = File.join(app, 'Contents', 'Frameworks')
+      StandaloneAppCheck::KITS.each do |kit|
+        FileUtils.mkdir_p(File.join(frameworks, "#{kit}.framework/Versions/A/Modules/#{kit}.swiftmodule"))
+      end
+      check = StandaloneAppCheck.new(app, unsigned: true)
+      def check.verify_binary(*) end
+      check.verify_frameworks
+      FileUtils.mkdir_p(File.join(frameworks, 'Defaults_123_PackageProduct.framework'))
+      error = assert_raises(RuntimeError) { check.verify_frameworks }
+      assert_match(/Unexpected embedded runtime.*Defaults/, error.message)
+    end
+  end
+
   def test_relative_dependency_cannot_escape_app
     Dir.mktmpdir do |directory|
       app = File.join(directory, 'Write.app')

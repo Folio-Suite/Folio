@@ -9,7 +9,7 @@ require 'optparse'
 require 'securerandom'
 require 'time'
 require_relative 'suite-products'
-require_relative 'undokit-binary'
+require_relative 'undokit'
 
 # Public entry point for coordinated Suite release preparation and validation.
 class SuiteRelease
@@ -65,7 +65,7 @@ class SuiteRelease
   end
 
   def undokit_identity(root)
-    UndoKitBinary.pin(File.join(root, 'Packages/UndoKitBinary/Package.swift'))
+    UndoKit.pin(File.join(root, 'Packages/UndoKit/Package.swift'))
   end
 
   def build_number(value)
