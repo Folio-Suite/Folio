@@ -9,6 +9,8 @@ Start with [CONTEXT.md](../CONTEXT.md) for the shared vocabulary and [CONTRIBUTI
 
 ## Architecture and implementation
 
+When adding or splitting a module, apply [the Suite design rule](adr/0020-module-ownership.md) for safety, correctness and clarity.
+
 The [ADRs](adr/) record decisions and their rationale. Later amendments identify which earlier assumptions they replace. The contracts describe the intended behavior:
 
 - [Semantic model and Profiles](architecture/semantic-model-contract.md)

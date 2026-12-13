@@ -7,6 +7,8 @@ SPDX-License-Identifier: MIT
 
 Read the entry for each context touched by the task. For integration work, read both the framework and consumer entries. Shared architecture decisions live in [docs/adr/](docs/adr/); read those relevant to the change, including [ADR 0015](docs/adr/0015-swift-suite-and-independent-frameworks.md) and its extraction refinement, [ADR 0019](docs/adr/0019-undokit-package-boundary.md).
 
+For module design across all contexts, apply [ADR 0020](docs/adr/0020-module-ownership.md).
+
 ## Folio Suite
 
 Covers the Write, Research, and Composer applications and the FolioKit, WriteKit, ResearchKit, and ComposerKit frameworks under `Core/`.
