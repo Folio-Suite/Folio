@@ -29,16 +29,16 @@ Use the existing framework documentation until vocabulary is agreed for a local 
 
 ## UndoKit
 
-Covers generic durable-history capabilities and storage safeguards in the [UndoKit Git submodule](UndoKit/README.md), backed by the independently versioned [Folio-Suite/UndoKit repository](https://github.com/Folio-Suite/UndoKit).
+[UndoKit](https://github.com/Folio-Suite/UndoKit) owns generic durable history and storage safeguards. Folio consumes its [signed release](docs/adr/0021-signed-undokit-binary.md). See [Work history](docs/architecture/work-history.md) for WriteKit's host implementation.
 
-- [UndoKit/CONTEXT.md](UndoKit/CONTEXT.md): history vocabulary and host/framework ownership.
-- [Durable acceptance contract](UndoKit/docs/durable-acceptance-contract.md): accepted transaction and recovery boundary.
-- [History retention contract](UndoKit/docs/history-retention-contract.md): accepted restoration, Undo depth, checkpoint, hold and pruning behavior.
-- [Typed interface contract](UndoKit/docs/typed-interface-contract.md): accepted host adapters, codecs, asynchronous submission, bounded queries and interface proof.
-- [Native routing contract](UndoKit/docs/native-routing-contract.md): accepted native bridge behavior, host integration obligations and AppKit proof requirements.
-- [Store lifecycle contract](UndoKit/docs/store-lifecycle-contract.md): accepted storage registration, lifecycle, capacity and failure-preservation contract.
-- [Acceptance measurement plan](UndoKit/docs/acceptance-measurement-plan.md): accepted workloads, candidate limits, runner safeguards and four-proof evidence matrix.
-- [UndoKit README](UndoKit/README.md): framework and package usage guidance.
-- For imported design or research, start with [the design index](UndoKit/docs/imported-design/README.md) and [provenance](UndoKit/UPSTREAM.md). The provenance record links historical source and research by immutable revision.
+- [UndoKit/CONTEXT.md](https://github.com/Folio-Suite/UndoKit/blob/1.0.0/CONTEXT.md): history vocabulary and host/framework ownership.
+- [Durable acceptance contract](https://github.com/Folio-Suite/UndoKit/blob/1.0.0/docs/durable-acceptance-contract.md): accepted transaction and recovery boundary.
+- [History retention contract](https://github.com/Folio-Suite/UndoKit/blob/1.0.0/docs/history-retention-contract.md): accepted restoration, Undo depth, checkpoint, hold and pruning behavior.
+- [Typed interface contract](https://github.com/Folio-Suite/UndoKit/blob/1.0.0/docs/typed-interface-contract.md): accepted host adapters, codecs, asynchronous submission, bounded queries and interface proof.
+- [Native routing contract](https://github.com/Folio-Suite/UndoKit/blob/1.0.0/docs/native-routing-contract.md): accepted native bridge behavior, host integration obligations and AppKit proof requirements.
+- [Store lifecycle contract](https://github.com/Folio-Suite/UndoKit/blob/1.0.0/docs/store-lifecycle-contract.md): accepted storage registration, lifecycle, capacity and failure-preservation contract.
+- [Acceptance measurement plan](https://github.com/Folio-Suite/UndoKit/blob/1.0.0/docs/production-scale.md): accepted workloads, candidate limits, runner safeguards and four-proof evidence matrix.
+- [UndoKit README](https://github.com/Folio-Suite/UndoKit/blob/1.0.0/README.md): framework and package usage guidance.
+- For imported design or research, start with [the design index](https://github.com/Folio-Suite/UndoKit/blob/1.0.0/docs/imported-design/README.md) and [provenance](https://github.com/Folio-Suite/UndoKit/blob/1.0.0/UPSTREAM.md). The provenance record links historical source and research by immutable revision.
 
-UndoKit owns generic history structure and storage safeguards. Hosts own semantic meaning, validation, compensation, accepted outcomes, recovery evidence, and policy. Read the Folio Suite context when changing Folio's use of UndoKit. Context-specific decisions belong in the submodule's `docs/adr/` directory.
+UndoKit owns generic history structure and storage safeguards. Hosts own semantic meaning, validation, compensation, accepted outcomes, recovery evidence, and policy. Read the Folio Suite context when changing Folio's use of UndoKit. Context-specific decisions belong in UndoKit's `docs/adr/` directory.

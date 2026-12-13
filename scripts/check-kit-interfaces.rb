@@ -35,7 +35,7 @@ class KitInterfaceCheck
       framework = "#{products}/#{kit}.framework"
       info = JSON.parse(capture('plutil', '-convert', 'json', '-o', '-', "#{framework}/Resources/Info.plist"))
       minimums.add(info.fetch('LSMinimumSystemVersion'))
-      check(Dir.glob("#{framework}/Modules/#{kit}.swiftmodule/*.swiftmodule").any?, "#{kit}: missing public Swift module")
+      check(Dir.glob("#{framework}/Modules/#{kit}.swiftmodule/*.{swiftmodule,swiftinterface}").any?, "#{kit}: missing public Swift module")
       check(Dir.glob("#{framework}/PrivateHeaders/**/*.h").empty?, "#{kit}: private headers must not ship")
       headers = Dir.glob("#{framework}/Headers/**/*.h")
       check(headers.empty?, "#{kit}: Swift-only framework must not export headers: #{headers}")

@@ -269,7 +269,9 @@ extension WriteDocument {
     // @IBAction exposes an Objective-C action selector to Cocoa. The toolbar/editor
     // callback reaches this host, which owns the menu and restoration coordination.
     @IBAction func showHistory(_ sender: Any?) {
-        guard let history = work.history, let window = windowControllers.first?.window,
+        guard let history = work.history,
+              let window = windowControllers.first(where: { $0.window?.isKeyWindow == true })?.window
+                ?? windowControllers.first?.window,
               let contentView = window.contentView else { return }
         Task { @MainActor [self] in
             do {
@@ -304,7 +306,7 @@ extension WriteDocument {
                     }
                 })
                 historyMenu = menuController
-                let menu = try menuController.menu()
+                let menu = try menuController.menu(in: window)
                 menu.popUp(positioning: nil, at: NSPoint(x: 20, y: contentView.bounds.height - 40), in: contentView)
             } catch { presentError(error) }
         }

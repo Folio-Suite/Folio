@@ -59,7 +59,7 @@ requires matching Team IDs, Hardened Runtime, and library validation.
 
 Unsigned repository builds skip preparation. Standalone builds also skip it:
 the app signs embedded framework copies before sealing the containing bundle,
-and the standalone wrapper signs them again after normalizing their load paths. The released UndoKit submodule retains its upstream project settings.
+and the standalone wrapper signs them again after normalizing their load paths. The build verifies the upstream signature on the resolved UndoKit XCFramework before staging its Mac slice.
 
 ## Schemes and parallel work
 

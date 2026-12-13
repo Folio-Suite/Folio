@@ -13,6 +13,8 @@ public enum WorkHistoryError: Error, LocalizedError {
   /// direct resource edits through a session; `invalidPackage` rejects history
   /// evidence or structure; `closed` refuses a previously closed session.
   case busy, rejected, resourceHistoryRequired, invalidPackage, closed
+  /// Opening would require migration of an earlier Work history format.
+  case unsupportedHistory
 
   /// Localized explanation suitable for host error presentation, resolved from WriteKit's bundle.
   public var errorDescription: String? {
@@ -32,6 +34,11 @@ public enum WorkHistoryError: Error, LocalizedError {
         "work-history.resources-unsupported", tableName: nil, bundle: WorkStore.bundle,
         value: "Use the Work’s history session to import or remove resources.",
         comment: "Direct synchronous resource edits must use the asynchronous history session.")
+    case .unsupportedHistory:
+      return NSLocalizedString(
+        "work-history.unsupported-format", tableName: nil, bundle: WorkStore.bundle,
+        value: "This Work uses an earlier history format that Write cannot open. The original Work is unchanged.",
+        comment: "This version of Write does not migrate earlier history formats.")
     case .invalidPackage:
       return NSLocalizedString(
         "work-history.invalid-package", tableName: nil, bundle: WorkStore.bundle,
@@ -72,11 +79,12 @@ struct WorkHistoryRegistration: Codable {
 /// Serialize host submissions to preserve intended edit order. Before saving,
 /// settle native input, await outstanding commands, and check ``canSave``.
 @MainActor public final class WorkHistorySession {
-  static let family = "app.foliosuite.work.content.replace"
+  static let family = "app.foliosuite.work.edits"
   weak var work: Work?
   let directory: URL
   let registration: WorkHistoryRegistration
   let openMode: HistoryOpenMode
+  var revision: Int64 = 0
   var committed: Manuscript
   var committedResources: [WorkResource]
   var committedState: WorkHistoryState {
@@ -178,6 +186,7 @@ struct WorkHistoryRegistration: Codable {
           workIdentifier: work.identifier, manuscript: committed,
           resources: work.resourceStore, from: nil, to: hostDirectory)
       }
+      revision = try WorkStore.readStore(at: hostStore).revision
     } catch {
       try? FileManager.default.removeItem(at: directory)
       throw error

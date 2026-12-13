@@ -14,7 +14,10 @@ module SuiteProducts
     WriteKit.framework/Resources/Work.momd/WorkV1.mom
     WriteKit.framework/Resources/Base.lproj/Editor.storyboardc/EditorWindow.nib
     WriteKit.framework/Resources/Base.lproj/Editor.storyboardc/Editor.nib
+    WriteKit.framework/Resources/Base.lproj/Editor.storyboardc/HistoryBrowser.nib
     WriteKit.framework/Resources/Assets.car
     UndoKit.framework/Resources/History.momd/HistoryV1.mom
+    UndoKit.framework/Resources/History.momd/HistoryV2.mom
+    UndoKit.framework/Resources/PrivacyInfo.xcprivacy
   ].freeze
 end

@@ -181,7 +181,7 @@ import XCTest
     XCTAssertTrue(FileManager.default.fileExists(atPath: original.appendingPathComponent("History").path))
     XCTAssertFalse(FileManager.default.fileExists(atPath: omitted.appendingPathComponent("History").path))
     let manifest = try String(contentsOf: omitted.appendingPathComponent("Package.json"), encoding: .utf8)
-    XCTAssertFalse(manifest.contains("durable-history-v1"))
+    XCTAssertFalse(manifest.contains("durable-history-"))
     let omittedWork = try Work(contentsOf: omitted)
     XCTAssertNil(omittedWork.history)
     XCTAssertEqual(omittedWork.text.string, "Keep current wording")

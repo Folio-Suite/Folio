@@ -1,0 +1,33 @@
+<!--
+SPDX-FileCopyrightText: 2026 the Folio Project
+SPDX-License-Identifier: MIT
+-->
+
+# Consume UndoKit as a signed SwiftPM binary target
+
+Accepted for the UndoKit 1.0 refresh. This supersedes the checkout, native
+project and distribution decisions in [ADR 0019](0019-undokit-package-boundary.md).
+UndoKit keeps its source, releases and history contracts in its own repository.
+
+## Decision
+
+Folio pins [UndoKit 1.0.0 build 5](https://github.com/Folio-Suite/UndoKit/releases/tag/1.0.0)
+in [a local Swift package](../../Packages/UndoKitBinary/Package.swift).
+SwiftPM resolves and checks the published ZIP on a normal workspace build.
+The Core project references the package for resolution. WriteKit stages its
+universal Mac framework and matching dSYM before linking. Existing framework
+references provide the single link and embed path. Linking a package product
+as well would let Xcode embed an extra copy in the shared Suite.
+
+The [build verifier](../../scripts/undokit-binary.rb) removes AppleDouble
+sidecars from a private copy of the resolved artifact. It leaves the package
+cache untouched. It requires a valid sealed XCFramework, the approved Apple
+Distribution identity, team, leaf certificate fingerprint, code directory hash
+and secure timestamp. A mismatch stops the build. Subsequent local signing and
+standalone load path normalization apply only to the staged products.
+
+The installed Suite shares one framework in `/Library/Frameworks`. Each standalone
+app embeds one in `Contents/Frameworks`. Both keep the models and privacy
+manifest inside UndoKit. Verify both architectures and exercise [runtime
+identity](../../scripts/check-history-runtime.sh) when changing the pin.
+See [release numbering](../release-numbering.md) for archived candidate rules.

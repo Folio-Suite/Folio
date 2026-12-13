@@ -45,13 +45,18 @@ extension WorkStore {
     let evidence: Data
   }
 
+  struct HistoryCommit {
+    let revision: Int64
+    let edits: [WorkEdit]
+    let resources: [WorkResource]
+  }
+
   /// Save the authored state and its outcome receipt in one SQLite transaction.
   /// The caller owns the private, closed working store and serializes access to it.
   static func commitHistory(
     at storeURL: URL, workIdentifier: FolioIdentifier,
-    manuscript: Manuscript, resources: [WorkResource], receipt: HistoryReceipt
+    change: HistoryCommit, receipt: HistoryReceipt
   ) throws {
-    try checkIdentifiers(workIdentifier: workIdentifier, manuscript: manuscript)
     let storeModel = try model()
     let metadata = try NSPersistentStoreCoordinator.metadataForPersistentStore(
       ofType: NSSQLiteStoreType, at: storeURL)
@@ -77,19 +82,25 @@ extension WorkStore {
 
         let works = try context.fetch(WorkRecord.fetchRequest())
         guard works.count == 1, let work = works.first,
-          work.identifier == workIdentifier.rawValue
-        else {
-          throw writeError()
+          work.identifier == workIdentifier.rawValue, work.historyRevision == change.revision
+        else { throw writeError() }
+        if receipt.accepted {
+          guard change.revision < Int64.max, !change.edits.isEmpty else { throw writeError() }
+          for edit in change.edits { try apply(edit, to: work, in: context) }
+          if change.edits.contains(where: { !$0.resources.isEmpty }) {
+            work.resourceMembership = try PropertyListEncoder().encode(change.resources)
+          }
+          work.historyRevision = change.revision + 1
         }
-        _ = try update(context, workIdentifier: workIdentifier, manuscript: manuscript)
-        work.resourceMembership = try PropertyListEncoder().encode(resources)
         let storedReceipt = try insert(
           WorkHistoryReceiptRecord.self, entity: "HistoryReceipt", in: context)
         storedReceipt.commandID = receipt.commandID.uuidString
         storedReceipt.fingerprint = receipt.fingerprint
         storedReceipt.accepted = receipt.accepted
         storedReceipt.evidence = receipt.evidence
-        storedReceipt.work = work
+        // A private store owns a single Work. Storing its scalar identity avoids
+        // fetching all prior receipt IDs to maintain a to-many inverse on every save.
+        storedReceipt.workIdentifier = workIdentifier.rawValue
         try context.save()
       } catch {
         context.rollback()
@@ -138,7 +149,7 @@ extension WorkStore {
         let storedID = UUID(uuidString: rawID), storedID == commandID,
         let fingerprint = object.fingerprint,
         let evidence = object.evidence,
-        object.work == work
+        object.workIdentifier == work.identifier
       else { throw malformed() }
       return HistoryReceipt(
         commandID: storedID, fingerprint: fingerprint,

@@ -5,9 +5,9 @@ SPDX-License-Identifier: MIT
 
 # Working on Folio
 
-Folio is a monorepo with UndoKit tracked as a Git submodule. Clone with `git clone --recurse-submodules <repository-url>`, or initialize it after cloning with `git submodule update --init --recursive`. The four domain frameworks are separate targets in `Core/Core.xcodeproj`; their sources and unit tests live under `Core/`. Write, Research, and Composer projects retain their applications, services, and app/UI tests. FolioKit, WriteKit, ResearchKit, ComposerKit, and TypographyKit are the five Suite-owned frameworks. UndoKit is the sixth framework, maintained in the independent [UndoKit repository](https://github.com/Folio-Suite/UndoKit) and checked out at `UndoKit/`.
+Clone Folio normally. The four domain frameworks and their unit tests live under `Core/`. TypographyKit is the fifth Suite-owned framework. Xcode resolves the signed UndoKit 1.0.0 build 5 XCFramework through [UndoKitBinary](Packages/UndoKitBinary/Package.swift) on the first build.
 
-Open `Folio.xcworkspace`. Use the shared **Write**, **Research**, or **Composer** scheme to run an application, **Core** to build or test the four domain frameworks, and **Folio** to build or test the entire Suite. The workspace retains the native UndoKit Xcode project alongside TypographyKit and the Suite projects. Each app uses all six frameworks. The Suite build resolves shared framework products from `/Library/Frameworks`; standalone app builds carry their own framework copies. UndoKit's project has an independent version identity and its resources stay with the framework. See [ADR 0019](docs/adr/0019-undokit-package-boundary.md) and [Suite version and build identity](docs/release-numbering.md) for version boundaries.
+Open **Folio.xcworkspace**. Use the shared **Write**, **Research**, or **Composer** scheme to run an application, **Core** for the four domain frameworks, and **Folio** for the entire Suite. Each app uses all six frameworks. See [ADR 0021](docs/adr/0021-signed-undokit-binary.md) for the shared and standalone layouts.
 
 Folio requires **macOS 14 Sonoma or newer** and builds with Xcode 27. `SDKROOT = macosx` selects the installed macOS SDK; using SDK 27 does not raise the deployment minimum. The Suite configuration, component `Project.xcconfig` fallbacks, and targets use `$(RECOMMENDED_MACOSX_DEPLOYMENT_TARGET)`, which resolves to 14.0 with Xcode 27. Recheck this value and compatibility when upgrading Xcode; it follows Apple’s recommendation rather than pinning an OS version. Signing uses the existing project team settings. Contributors may select their own team locally; keep personal signing changes out of shared commits.
 
@@ -79,8 +79,7 @@ and the boundary between CI evidence and release validation.
 
 Suite apps, its five owned frameworks, and bundled services inherit the version
 and build from the shared Suite configuration, currently **0.1.0 (1)**. UndoKit
-has its own independently versioned Xcode project and does not inherit the Suite
-version.
+has its own release identity.
 Builds and archives leave the Suite configuration unchanged. Use the Ruby workflow in
 [Suite version and build numbering](docs/release-numbering.md) to record and verify
 the resulting shipping bundles. See [Suite installer](docs/installer.md) for the
@@ -148,26 +147,16 @@ The Kits publish Swift modules without authored module maps, umbrella headers,
 or generated Objective-C headers. Framework identity and version remain in each
 bundle's Info.plist.
 
-TypographyKit and UndoKit are separate frameworks in the native workspace.
-UndoKit's Xcode project defaults to version **0.2.2 (4)**, independently of Folio's
-Suite version. Folio is its primary host, and the standalone Swift Package
-product remains available to other consumers. UndoKit owns generic history
-behavior and storage safeguards, while hosts own semantics, validation,
-compensation, accepted outcomes, recovery evidence, and policy. iOS support is
-not yet qualified; KitchenMemory's existing issue #236 tracks that work.
-
-The submodule records an exact commit in Folio's Git tree. A recursive clone or
-`git submodule update --init --recursive` checks out that recorded commit; it
-does not advance automatically to new tags. Select an UndoKit tag permitted by
-the current development, beta, or release stage in
-[Suite version and build identity](docs/release-numbering.md), check out that
-tag in `UndoKit/`, then commit the updated gitlink in Folio. Do not commit a
-developer-specific path or a floating revision.
-
-`scripts/check-kit-interfaces.rb` checks all six framework products. UndoKit
-also retains its own project and package consumer checks. Folio's five owned
-frameworks and apps share the Suite version; UndoKit's project and tags use the
-independent version policy.
+UndoKit owns generic history, coordination and storage safeguards. WriteKit owns
+Work semantics, effects, receipts, resources and [checkpoint recovery](docs/architecture/work-history.md).
+Update the binary target and publisher checks together as described in
+[Suite version and build identity](docs/release-numbering.md).
+Run `bash scripts/check-build.sh` for both architectures. Run
+`bash scripts/check-history-runtime.sh FRAMEWORK_DIRECTORY` on signed products
+with the Suite products directory or an app's `Contents/Frameworks` directory.
+If you override Xcode's cloned packages directory, set `FOLIO_SOURCE_PACKAGES_DIR`
+to the same absolute path. Framework development and scale probes live in
+[UndoKit](https://github.com/Folio-Suite/UndoKit).
 
 ### Packages and lint
 

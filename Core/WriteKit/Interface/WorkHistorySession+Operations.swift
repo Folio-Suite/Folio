@@ -14,7 +14,7 @@ extension WorkHistorySession {
     guard let packageURL else {
       return (
         WorkHistoryRegistration(
-          version: 1, work: workIdentifier.rawValue,
+          version: 2, work: workIdentifier.rawValue,
           scope: UUID(), workingIdentity: UUID()),
         .create)
     }
@@ -36,12 +36,12 @@ extension WorkHistorySession {
     }
     let saved = try PropertyListDecoder().decode(
       WorkHistoryRegistration.self, from: Data(contentsOf: registrationURL))
-    guard saved.version == 1, saved.work == workIdentifier.rawValue else {
+    guard saved.version == 2, saved.work == workIdentifier.rawValue else {
       throw WorkHistoryError.invalidPackage
     }
     return (
       WorkHistoryRegistration(
-        version: 1, work: saved.work, scope: saved.scope, workingIdentity: UUID()),
+        version: 2, work: saved.work, scope: saved.scope, workingIdentity: UUID()),
       .independentCopy(sourceWorkingIdentity: saved.workingIdentity))
   }
 
@@ -105,12 +105,16 @@ extension WorkHistorySession {
                      origin: origin)
   }
 
-  func submit(state: WorkHistoryState, origin: UUID?) async throws {
+  func submit(state: WorkHistoryState, origin: UUID?, preview: WorkPreview? = nil) async throws {
     guard !omissionPending else { throw WorkHistoryError.busy }
     let engine: any HistoryTransactions = try await transactions()
+    if let preview {
+      guard canSave, preview.revision == revision, preview.generation == engine.snapshot.generation
+      else { throw WorkHistoryError.busy }
+    }
     guard state.manuscript.identifier == committed.identifier else { throw WorkHistoryError.rejected }
     guard state != committedState else { return }
-    let change = WorkHistoryChange(before: committedState, after: state)
+    let change = WorkHistoryChange(before: committedState, after: state, revision: revision)
     let fingerprint = Data(SHA256.hash(data: try WorkHistoryAdapter.canonicalIntentData(for: change)))
     let command = HistoryCommand(
       fingerprint: fingerprint, payload: try WorkHistoryAdapter.encodeChange(change),
@@ -273,9 +277,10 @@ extension WorkHistorySession {
   func finish(_ result: HistoryResult) throws {
     didChange?()
     switch result {
-    case .accepted: break
+    case .accepted, .noChange: break
     case .rejected: throw WorkHistoryError.rejected
     case .failure(let failure): throw failure
+    @unknown default: throw WorkHistoryError.busy
     }
   }
 
@@ -291,7 +296,7 @@ extension WorkHistorySession {
     let id = UUID()
     _ = try retention.createCheckpoint(
       id: id, name: name,
-      state: try WorkHistoryAdapter.encodeState(committedState),
+      state: try WorkHistoryAdapter.encodeState(committedState, group: engine?.readIdentity().latestGroupID),
       resources: resourceReferences(committedResources))
     didChange?()
     return id

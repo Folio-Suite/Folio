@@ -11,6 +11,7 @@ enum WorkStore {
     let identifier: FolioIdentifier
     let manuscript: Manuscript
     let resourceMembership: [WorkResource]?
+    let revision: Int64
   }
 
   private final class BundleToken {}
@@ -189,7 +190,7 @@ enum WorkStore {
 
 extension WorkStore {
 
-  private struct DecodedCounts {
+  struct DecodedCounts {
     var paragraphs = 0
     var runs = 0
   }
@@ -198,7 +199,7 @@ extension WorkStore {
     try validateRequiredScalars(context)
     let works = try context.fetch(WorkRecord.fetchRequest())
     guard works.count == 1, let work = works.first,
-      work.formatVersion == 1,
+      work.formatVersion == 1, work.historyRevision >= 0,
       let manuscriptObject = work.manuscript,
       let unitSet = work.units?.allObjects as? [ContentUnitRecord]
     else { throw malformed() }
@@ -216,7 +217,8 @@ extension WorkStore {
     let membership = try work.resourceMembership.map {
       try PropertyListDecoder().decode([WorkResource].self, from: $0)
     }
-    return Snapshot(identifier: workID, manuscript: manuscript, resourceMembership: membership)
+    return Snapshot(identifier: workID, manuscript: manuscript, resourceMembership: membership,
+                    revision: work.historyRevision)
   }
 
   private static func decodeUnit(
@@ -235,7 +237,7 @@ extension WorkStore {
     return unit
   }
 
-  private static func decodeParagraph(
+  static func decodeParagraph(
     _ object: ParagraphRecord, seen: inout Set<String>, counts: inout DecodedCounts
   ) throws -> TextParagraph {
     let paragraphID = try identifier(object.identifier, seen: &seen)
@@ -301,7 +303,7 @@ extension WorkStore {
     return wrapper
   }
 
-  private static func encode(
+  static func encode(
     workIdentifier: FolioIdentifier, manuscript: Manuscript,
     in context: NSManagedObjectContext
   ) throws {
@@ -318,7 +320,7 @@ extension WorkStore {
     try context.save()
   }
 
-  private static func encode(
+  static func encode(
     _ text: TextUnit, under work: WorkRecord, in context: NSManagedObjectContext
   ) throws -> ContentUnitRecord {
     let unit = try insert(ContentUnitRecord.self, entity: "ContentUnit", in: context)
@@ -333,7 +335,7 @@ extension WorkStore {
     return unit
   }
 
-  private static func encode(
+  static func encode(
     _ paragraph: TextParagraph, under unit: ContentUnitRecord, in context: NSManagedObjectContext
   ) throws -> ParagraphRecord {
     let object = try insert(ParagraphRecord.self, entity: "Paragraph", in: context)

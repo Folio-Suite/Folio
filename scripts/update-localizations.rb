@@ -12,7 +12,7 @@ require 'tmpdir'
 # Requires active Xcode developer tools. Existing translations are preserved.
 class LocalizationUpdate
   ROOT = File.expand_path('..', __dir__)
-  CODE = %w[Core/FolioKit Write/Write Core/WriteKit Write/WriteXPCService Research/Research Core/ResearchKit Research/ResearchXPCService Composer/Composer Core/ComposerKit Composer/ComposerXPCService TypographyKit/TypographyKit UndoKit/UndoKit].freeze
+  CODE = %w[Core/FolioKit Write/Write Core/WriteKit Write/WriteXPCService Research/Research Core/ResearchKit Research/ResearchXPCService Composer/Composer Core/ComposerKit Composer/ComposerXPCService TypographyKit/TypographyKit].freeze
   STORYBOARDS = [
     ['Write/Write/Base.lproj/Main.storyboard', 'Write/Write/mul.lproj/Main.xcstrings'],
     ['Research/Research/Base.lproj/Main.storyboard', 'Research/Research/mul.lproj/Main.xcstrings'],

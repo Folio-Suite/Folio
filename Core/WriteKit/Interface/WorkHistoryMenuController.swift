@@ -6,6 +6,7 @@ import AppKit
 /// Reusable dynamic checkpoint menu for a Work host. Keep this controller alive while its menu is displayed.
 /// The host supplies native saving and error presentation; UndoKit never owns those operations.
 @MainActor public final class WorkHistoryMenuController: NSObject {
+  private weak var presentingWindow: NSWindow?
   private let history: WorkHistorySession
   private let save: @MainActor () async throws -> Void
   private let restored: @MainActor () -> Void
@@ -47,7 +48,10 @@ import AppKit
   /// Item enablement is captured from ``WorkHistorySession/canSave`` at creation;
   /// rebuild the menu when session state changes. Retain this controller while
   /// using its menu because it is the native action target.
-  public func menu() throws -> NSMenu {
+  /// - Parameter window: Document window for comparison and selective restoration.
+  ///   Without a window the compact menu retains its direct checkpoint actions.
+  public func menu(in window: NSWindow? = nil) throws -> NSMenu {
+    presentingWindow = window
     let menu = NSMenu(
       title: NSLocalizedString(
         "work-history.menu", tableName: nil, bundle: WorkStore.bundle, value: "History",
@@ -61,7 +65,14 @@ import AppKit
     create.isEnabled = history.canSave
     menu.addItem(create)
     menu.addItem(.separator())
-    for checkpoint in try history.checkpoints() {
+    let checkpoints = try history.checkpoints()
+    if window != nil {
+      let browser = NSMenuItem(title: HistoryText.browse, action: #selector(browse(_:)), keyEquivalent: "")
+      browser.target = self
+      browser.isEnabled = history.canSave && !checkpoints.isEmpty
+      menu.addItem(browser)
+    }
+    for checkpoint in checkpoints {
       let title = checkpoint.name.isEmpty ? checkpoint.recordedAt.formatted() : checkpoint.name
       let item = NSMenuItem(
         title: title, action: #selector(restoreCheckpoint(_:)), keyEquivalent: "")
@@ -102,7 +113,30 @@ import AppKit
     }
   }
 
+  @objc private func browse(_ sender: NSMenuItem) {
+    guard let window = presentingWindow, window.attachedSheet == nil else { return }
+    do {
+      let checkpoint = sender.representedObject as? UUID
+      let browser = try WorkHistoryBrowser.make(history: history, checkpoint: checkpoint) { [self] preview in
+        try willRestore()
+        Task { @MainActor in
+          defer { restoreFinished() }
+          do {
+            try await history.restore(preview)
+            restored()
+          } catch { reportError(error) }
+        }
+      }
+      let sheet = NSWindow(contentViewController: browser)
+      sheet.title = HistoryText.browse
+      sheet.styleMask = [.titled]
+      sheet.isReleasedWhenClosed = false
+      window.beginSheet(sheet)
+    } catch { reportError(error) }
+  }
+
   @objc private func restoreCheckpoint(_ sender: NSMenuItem) {
+    if presentingWindow != nil { browse(sender); return }
     guard let id = sender.representedObject as? UUID else { return }
     do { try willRestore() } catch { reportError(error); return }
     // The menu action admits restoration before scheduling async work. Once

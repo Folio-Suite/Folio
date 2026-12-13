@@ -50,7 +50,7 @@ extension WorkHistorySession {
   }
 
   func resourceReferences(for change: WorkHistoryChange) -> [HistoryObjectReference] {
-    let references = resourceReferences(change.before.resources + change.after.resources)
+    let references = resourceReferences(change.resources)
     return Array(Set(references)).sorted { $0.objectKey < $1.objectKey }
   }
 }

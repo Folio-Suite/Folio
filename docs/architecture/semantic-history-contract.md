@@ -7,12 +7,12 @@ SPDX-License-Identifier: MIT
 
 Approved through the design interview for [issue #8](https://github.com/Folio-Suite/Folio/issues/8). See [ADR 0010](../adr/0010-document-undo-and-durable-history.md). This records intended behavior, not implemented persistence or automation guarantees.
 
-On 2026-09-27 the maintainer adopted UndoKit as a Swift framework developed within Folio, serving Folio first and KitchenMemory second while keeping generic module boundaries. The [accepted roadmap](../plans/swift-migration-and-suite-roadmap.md#undokit-incorporation-and-design-track) and [ADR 0015](../adr/0015-swift-suite-and-independent-frameworks.md) record this historical scope. The submodule's [provenance record](../../UndoKit/UPSTREAM.md) and [design inventory](../../UndoKit/docs/imported-design/README.md) retain the original source/history, research and tracker records. The source and versioning boundary was later refined by [ADR 0019](../adr/0019-undokit-package-boundary.md). The framework includes a bounded durable-history engine and a first WriteKit host adapter; see [the first Work operation](work-history-first-operation.md) for implemented scope. UndoKit owns history capabilities and storage safeguards; domain Kits retain semantics, validation, compensation, accepted outcomes, dependencies and policy.
-On 2026-09-28 the maintainer accepted UndoKit's [durable-acceptance contract](../../UndoKit/docs/durable-acceptance-contract.md). It defines strict preparation, host-authoritative outcome reconciliation, immutable accepted Actions, all-or-nothing compensation, suspension, bounded retention references and explicit History Generation reset. Subsequent interface, storage-lifecycle and bounded proof work established the [accepted implementation handoff](../../UndoKit/docs/implementation-handoff.md). The subsequent first Work operation implements a bounded subset of these contracts; broader retention, recording policy and multi-scope capabilities remain follow-up work. The external-distribution deferral in the original 2026-09-28 plan was superseded by ADR 0019; Objective-C interfaces and XCFramework distribution remain deferred. Existing native Undo remains the migration baseline.
+[ADR 0019](../adr/0019-undokit-package-boundary.md) established UndoKit's independent ownership. [ADR 0021](../adr/0021-signed-undokit-binary.md) covers the signed release. UndoKit owns history capabilities and storage safeguards. Domain Kits retain semantics, validation, compensation, accepted outcomes, dependencies and policy. See [Work history](work-history.md) for the current implementation.
+The [durable acceptance contract](https://github.com/Folio-Suite/UndoKit/blob/1.0.0/docs/durable-acceptance-contract.md) defines preparation, host-authoritative reconciliation, immutable accepted Actions, atomic compensation, suspension, retention references and explicit History Generation reset.
 
 ## Ownership and ordinary Undo
 
-The 2026-09-29 [UndoKit typed-interface contract](../../UndoKit/docs/typed-interface-contract.md)
+The 2026-09-29 [UndoKit typed-interface contract](https://github.com/Folio-Suite/UndoKit/blob/1.0.0/docs/typed-interface-contract.md)
 accepts host-owned adapters, opaque typed payload encoding, asynchronous ordered
 submission and bounded history queries. An isolated Swift consumer establishes
 codec and isolation feasibility, not native Undo or durable-history behavior.
@@ -22,7 +22,7 @@ Each independently saved document owns one durable history and one ordering of a
 
 Undo and Redo use familiar native behavior and follow the document, including the author's edits made through automation or another application. This supersedes the originating-application/context rule in the earlier Work Session contract. Native controls may handle unfinished local interactions; accepted document edits share document-wide ordering. The Session validates reversals and preserves structural integrity. No global Undo, linked reversal machinery, or selective cross-application Undo is required.
 
-The accepted [native-routing contract](../../UndoKit/docs/native-routing-contract.md)
+The accepted [native-routing contract](https://github.com/Folio-Suite/UndoKit/blob/1.0.0/docs/native-routing-contract.md)
 requires a host-applied editing barrier across relevant views while native Undo
 or Redo waits and finalizes. All views refresh accepted changes; only the
 initiating view may reveal affected content, respecting later user navigation.
@@ -30,7 +30,7 @@ Separate local text editors never fall through to document Undo when empty.
 The reusable bridge rebuilds availability without replaying edits or dirtying
 the document. These obligations require real AppKit proof in #48.
 
-The accepted [store-lifecycle contract](../../UndoKit/docs/store-lifecycle-contract.md)
+The accepted [store-lifecycle contract](https://github.com/Folio-Suite/UndoKit/blob/1.0.0/docs/store-lifecycle-contract.md)
 places Folio history inside its Document package through host registration.
 Independent copies preserve inherited history with separate working associations;
 coordinated capture secures matching content, history and resources. Missing
@@ -46,7 +46,7 @@ With durable history enabled, ordinary Undo survives closing and reopening. Undo
 
 ## History, checkpoints, and restoration
 
-Automatically retain meaningful accepted changes, including deleted material, and support author-named checkpoints. Design for very large histories. The 2026-09-29 [UndoKit history-retention contract](../../UndoKit/docs/history-retention-contract.md), accepted in #42, defines restoration, shared Undo/Redo depth, checkpoint protection and safe consolidation. Exact typing grouping, retention schedules, scale budgets and Time Machine integration remain future work.
+Automatically retain meaningful accepted changes, including deleted material, and support author-named checkpoints. Design for very large histories. The 2026-09-29 [UndoKit history-retention contract](https://github.com/Folio-Suite/UndoKit/blob/1.0.0/docs/history-retention-contract.md), accepted in #42, defines restoration, shared Undo/Redo depth, checkpoint protection and safe consolidation. Exact typing grouping, retention schedules, scale budgets and Time Machine integration remain future work.
 
 A checkpoint captures a coherent state at the independently saved document boundary, including its owned content and exact dependency versions. A Work checkpoint includes unplaced content and research records; a Composer Arrangement checkpoint includes its owned snapshots, elaborations, and production configuration. Cross-document checkpoint coordination is not implied. It does not imply an archival export or independent backup.
 

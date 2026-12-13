@@ -52,8 +52,11 @@ class PackagePayloadTest < Minitest::Test
         WriteKit.framework/Resources/Work.momd/WorkV1.mom
         WriteKit.framework/Resources/Base.lproj/Editor.storyboardc/EditorWindow.nib
         WriteKit.framework/Resources/Base.lproj/Editor.storyboardc/Editor.nib
+        WriteKit.framework/Resources/Base.lproj/Editor.storyboardc/HistoryBrowser.nib
         WriteKit.framework/Resources/Assets.car
-        UndoKit.framework/Resources/History.momd/HistoryV1.mom]
+        UndoKit.framework/Resources/History.momd/HistoryV1.mom
+        UndoKit.framework/Resources/History.momd/HistoryV2.mom
+        UndoKit.framework/Resources/PrivacyInfo.xcprivacy]
       resources.each do |resource|
         path = File.join(products, resource)
         FileUtils.mkdir_p(File.dirname(path)); File.write(path, 'fixture resource')

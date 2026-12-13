@@ -2344,6 +2344,150 @@
         }
       }
     },
+    "history-applyButton-cell.title": {
+      "extractionState": "manual",
+      "comment": "history-applyButton-cell — buttonCell title: \"Restore\" in Editor. Keep Folio domain terms consistent with the glossary.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restore"
+          }
+        }
+      }
+    },
+    "history-close-cell.title": {
+      "extractionState": "manual",
+      "comment": "history-close-cell — buttonCell title: \"Close\" in Editor. Keep Folio domain terms consistent with the glossary.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Close"
+          }
+        }
+      }
+    },
+    "history-compare-cell.title": {
+      "extractionState": "manual",
+      "comment": "history-compare-cell — buttonCell title: \"Compare\" in Editor. Keep Folio domain terms consistent with the glossary.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Compare"
+          }
+        }
+      }
+    },
+    "history-comparisonLabel-cell.title": {
+      "extractionState": "manual",
+      "comment": "history-comparisonLabel-cell — textFieldCell title: \"Compare with\" in Editor. Keep Folio domain terms consistent with the glossary.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Compare with"
+          }
+        }
+      }
+    },
+    "history-more-cell.title": {
+      "extractionState": "manual",
+      "comment": "history-more-cell — buttonCell title: \"Load More\" in Editor. Keep Folio domain terms consistent with the glossary.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Load More"
+          }
+        }
+      }
+    },
+    "history-panelTitle-cell.title": {
+      "extractionState": "manual",
+      "comment": "history-panelTitle-cell — textFieldCell title: \"Compare Versions\" in Editor. Keep Folio domain terms consistent with the glossary.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Compare Versions"
+          }
+        }
+      }
+    },
+    "history-placementLabel-cell.title": {
+      "extractionState": "manual",
+      "comment": "history-placementLabel-cell — textFieldCell title: \"Replace or insert\" in Editor. Keep Folio domain terms consistent with the glossary.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Replace or insert"
+          }
+        }
+      }
+    },
+    "history-preview-cell.title": {
+      "extractionState": "manual",
+      "comment": "history-preview-cell — buttonCell title: \"Preview Restoration\" in Editor. Keep Folio domain terms consistent with the glossary.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Preview Restoration"
+          }
+        }
+      }
+    },
+    "history-scopeLabel-cell.title": {
+      "extractionState": "manual",
+      "comment": "history-scopeLabel-cell — textFieldCell title: \"Recover\" in Editor. Keep Folio domain terms consistent with the glossary.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recover"
+          }
+        }
+      }
+    },
+    "history-sourceLabel-cell.title": {
+      "extractionState": "manual",
+      "comment": "history-sourceLabel-cell — textFieldCell title: \"Checkpoint\" in Editor. Keep Folio domain terms consistent with the glossary.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Checkpoint"
+          }
+        }
+      }
+    },
+    "history-targetLabel-cell.title": {
+      "extractionState": "manual",
+      "comment": "history-targetLabel-cell — textFieldCell title: \"Destination unit\" in Editor. Keep Folio domain terms consistent with the glossary.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Destination unit"
+          }
+        }
+      }
+    },
+    "history-unitLabel-cell.title": {
+      "extractionState": "manual",
+      "comment": "history-unitLabel-cell — textFieldCell title: \"Source unit\" in Editor. Keep Folio domain terms consistent with the glossary.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Source unit"
+          }
+        }
+      }
+    },
     "manuscript-label-cell.title": {
       "comment": "Manuscript — textFieldCell title: \"Manuscript\" in Editor. Keep Folio domain terms consistent with the glossary.",
       "extractionState": "manual",

@@ -17,7 +17,7 @@
       location = "group:TypographyKit/TypographyKit.xcodeproj">
    </FileRef>
    <FileRef
-      location = "group:UndoKit/UndoKit.xcodeproj">
+      location = "group:Packages/UndoKitBinary">
    </FileRef>
    <FileRef
       location = "group:Folio.xctestplan">

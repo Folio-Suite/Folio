@@ -596,6 +596,243 @@ The Appearance popover offers Bold, Italic, Underline, and Strikethrough. Option
             </objects>
             <point key="canvasLocation" x="-945" y="-30"/>
         </scene>
+        <!--Document history comparison and restoration sheet-->
+        <scene sceneID="history-scene">
+            <objects>
+                <viewController storyboardIdentifier="HistoryBrowser" id="history-browser" customClass="WorkHistoryBrowser" customModule="WriteKit" sceneMemberID="viewController">
+                    <view key="view" id="history-view">
+                        <rect key="frame" x="0.0" y="0.0" width="880" height="598"/>
+                        <autoresizingMask key="autoresizingMask"/>
+                        <subviews>
+                            <textField id="history-panelTitle">
+                                <rect key="frame" x="21" y="556" width="570" height="22"/>
+                                <autoresizingMask key="autoresizingMask"/>
+                                <textFieldCell key="cell" lineBreakMode="truncatingTail" title="Compare Versions" id="history-panelTitle-cell">
+                                    <font key="font" metaFont="systemBold" size="16"/>
+                                    <color key="textColor" name="labelColor" catalog="System" colorSpace="catalog"/>
+                                </textFieldCell>
+                            </textField>
+                            <button id="history-more">
+                                <rect key="frame" x="699" y="550" width="164" height="32"/>
+                                <autoresizingMask key="autoresizingMask"/>
+                                <buttonCell key="cell" type="push" title="Load More" bezelStyle="rounded" alignment="center" borderStyle="border" id="history-more-cell">
+                                    <behavior key="behavior" pushIn="YES" lightByBackground="YES" lightByGray="YES"/>
+                                    <font key="font" metaFont="system"/>
+                                </buttonCell><connections><action selector="loadMore:" target="history-browser" id="history-more-action"/></connections>
+                            </button>
+                            <textField id="history-sourceLabel">
+                                <rect key="frame" x="20" y="527" width="403" height="22"/>
+                                <autoresizingMask key="autoresizingMask"/>
+                                <textFieldCell key="cell" lineBreakMode="truncatingTail" title="Checkpoint" id="history-sourceLabel-cell">
+                                    <font key="font" metaFont="system" size="12"/>
+                                    <color key="textColor" name="labelColor" catalog="System" colorSpace="catalog"/>
+                                </textFieldCell>
+                            </textField>
+                            <popUpButton id="history-source">
+                                <rect key="frame" x="18" y="498" width="416" height="28"/>
+                                <autoresizingMask key="autoresizingMask"/>
+                                <popUpButtonCell key="cell" type="push" bezelStyle="rounded" alignment="left" lineBreakMode="truncatingTail" borderStyle="borderAndBezel" id="history-source-cell">
+                                    <behavior key="behavior" lightByBackground="YES" lightByGray="YES"/>
+                                    <font key="font" metaFont="menu"/>
+                                    <menu key="menu" id="history-source-menu"/>
+                                </popUpButtonCell><connections><action selector="changeVersion:" target="history-browser" id="history-source-action"/></connections>
+                            </popUpButton>
+                            <scrollView autohidesScrollers="YES" hasHorizontalScroller="NO" id="history-sourceScroll">
+                                <rect key="frame" x="20" y="169" width="412" height="321"/>
+                                <autoresizingMask key="autoresizingMask"/>
+                                <clipView key="contentView" id="history-source-clip">
+                                    <rect key="frame" x="1" y="1" width="410" height="319"/>
+                                    <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
+                                    <subviews>
+                                        <textView editable="NO" verticallyResizable="YES" allowsUndo="NO" id="history-source-text">
+                                            <rect key="frame" x="0" y="0" width="410" height="319"/>
+                                            <autoresizingMask key="autoresizingMask" widthSizable="YES"/>
+                                            <color key="backgroundColor" name="textBackgroundColor" catalog="System" colorSpace="catalog"/>
+                                            <size key="minSize" width="0" height="319"/>
+                                            <size key="maxSize" width="10000000" height="10000000"/>
+                                        </textView>
+                                    </subviews>
+                                </clipView>
+                                <scroller key="verticalScroller" hidden="YES" horizontal="NO" id="history-source-scroller">
+                                    <rect key="frame" x="395" y="1" width="16" height="319"/>
+                                    <autoresizingMask key="autoresizingMask"/>
+                                </scroller>
+                            </scrollView>
+                            <textField id="history-comparisonLabel">
+                                <rect key="frame" x="448" y="527" width="403" height="22"/>
+                                <autoresizingMask key="autoresizingMask"/>
+                                <textFieldCell key="cell" lineBreakMode="truncatingTail" title="Compare with" id="history-comparisonLabel-cell">
+                                    <font key="font" metaFont="system" size="12"/>
+                                    <color key="textColor" name="labelColor" catalog="System" colorSpace="catalog"/>
+                                </textFieldCell>
+                            </textField>
+                            <popUpButton id="history-comparison">
+                                <rect key="frame" x="446" y="498" width="416" height="28"/>
+                                <autoresizingMask key="autoresizingMask"/>
+                                <popUpButtonCell key="cell" type="push" bezelStyle="rounded" alignment="left" lineBreakMode="truncatingTail" borderStyle="borderAndBezel" id="history-comparison-cell">
+                                    <behavior key="behavior" lightByBackground="YES" lightByGray="YES"/>
+                                    <font key="font" metaFont="menu"/>
+                                    <menu key="menu" id="history-comparison-menu"/>
+                                </popUpButtonCell><connections><action selector="changeVersion:" target="history-browser" id="history-comparison-action"/></connections>
+                            </popUpButton>
+                            <scrollView autohidesScrollers="YES" hasHorizontalScroller="NO" id="history-comparisonScroll">
+                                <rect key="frame" x="448" y="169" width="412" height="321"/>
+                                <autoresizingMask key="autoresizingMask"/>
+                                <clipView key="contentView" id="history-comparison-clip">
+                                    <rect key="frame" x="1" y="1" width="410" height="319"/>
+                                    <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
+                                    <subviews>
+                                        <textView editable="NO" verticallyResizable="YES" allowsUndo="NO" id="history-comparison-text">
+                                            <rect key="frame" x="0" y="0" width="410" height="319"/>
+                                            <autoresizingMask key="autoresizingMask" widthSizable="YES"/>
+                                            <color key="backgroundColor" name="textBackgroundColor" catalog="System" colorSpace="catalog"/>
+                                            <size key="minSize" width="0" height="319"/>
+                                            <size key="maxSize" width="10000000" height="10000000"/>
+                                        </textView>
+                                    </subviews>
+                                </clipView>
+                                <scroller key="verticalScroller" hidden="YES" horizontal="NO" id="history-comparison-scroller">
+                                    <rect key="frame" x="395" y="1" width="16" height="319"/>
+                                    <autoresizingMask key="autoresizingMask"/>
+                                </scroller>
+                            </scrollView>
+                            <textField id="history-unitLabel">
+                                <rect key="frame" x="20" y="135" width="184" height="22"/>
+                                <autoresizingMask key="autoresizingMask"/>
+                                <textFieldCell key="cell" lineBreakMode="truncatingTail" title="Source unit" id="history-unitLabel-cell">
+                                    <font key="font" metaFont="system" size="12"/>
+                                    <color key="textColor" name="labelColor" catalog="System" colorSpace="catalog"/>
+                                </textFieldCell>
+                            </textField>
+                            <popUpButton id="history-unit">
+                                <rect key="frame" x="18" y="105" width="188" height="28"/>
+                                <autoresizingMask key="autoresizingMask"/>
+                                <popUpButtonCell key="cell" type="push" bezelStyle="rounded" alignment="left" lineBreakMode="truncatingTail" borderStyle="borderAndBezel" id="history-unit-cell">
+                                    <behavior key="behavior" lightByBackground="YES" lightByGray="YES"/>
+                                    <font key="font" metaFont="menu"/>
+                                    <menu key="menu" id="history-unit-menu"/>
+                                </popUpButtonCell><connections><action selector="changeScope:" target="history-browser" id="history-unit-action"/></connections>
+                            </popUpButton>
+                            <textField id="history-scopeLabel">
+                                <rect key="frame" x="217" y="135" width="213" height="22"/>
+                                <autoresizingMask key="autoresizingMask"/>
+                                <textFieldCell key="cell" lineBreakMode="truncatingTail" title="Recover" id="history-scopeLabel-cell">
+                                    <font key="font" metaFont="system" size="12"/>
+                                    <color key="textColor" name="labelColor" catalog="System" colorSpace="catalog"/>
+                                </textFieldCell>
+                            </textField>
+                            <popUpButton id="history-scope">
+                                <rect key="frame" x="215" y="105" width="217" height="28"/>
+                                <autoresizingMask key="autoresizingMask"/>
+                                <popUpButtonCell key="cell" type="push" bezelStyle="rounded" alignment="left" lineBreakMode="truncatingTail" borderStyle="borderAndBezel" id="history-scope-cell">
+                                    <behavior key="behavior" lightByBackground="YES" lightByGray="YES"/>
+                                    <font key="font" metaFont="menu"/>
+                                    <menu key="menu" id="history-scope-menu"/>
+                                </popUpButtonCell><connections><action selector="changeScope:" target="history-browser" id="history-scope-action"/></connections>
+                            </popUpButton>
+                            <textField id="history-targetLabel">
+                                <rect key="frame" x="448" y="135" width="170" height="22"/>
+                                <autoresizingMask key="autoresizingMask"/>
+                                <textFieldCell key="cell" lineBreakMode="truncatingTail" title="Destination unit" id="history-targetLabel-cell">
+                                    <font key="font" metaFont="system" size="12"/>
+                                    <color key="textColor" name="labelColor" catalog="System" colorSpace="catalog"/>
+                                </textFieldCell>
+                            </textField>
+                            <popUpButton id="history-target">
+                                <rect key="frame" x="446" y="105" width="174" height="28"/>
+                                <autoresizingMask key="autoresizingMask"/>
+                                <popUpButtonCell key="cell" type="push" bezelStyle="rounded" alignment="left" lineBreakMode="truncatingTail" borderStyle="borderAndBezel" id="history-target-cell">
+                                    <behavior key="behavior" lightByBackground="YES" lightByGray="YES"/>
+                                    <font key="font" metaFont="menu"/>
+                                    <menu key="menu" id="history-target-menu"/>
+                                </popUpButtonCell><connections><action selector="changeScope:" target="history-browser" id="history-target-action"/></connections>
+                            </popUpButton>
+                            <textField id="history-placementLabel">
+                                <rect key="frame" x="631" y="135" width="229" height="22"/>
+                                <autoresizingMask key="autoresizingMask"/>
+                                <textFieldCell key="cell" lineBreakMode="truncatingTail" title="Replace or insert" id="history-placementLabel-cell">
+                                    <font key="font" metaFont="system" size="12"/>
+                                    <color key="textColor" name="labelColor" catalog="System" colorSpace="catalog"/>
+                                </textFieldCell>
+                            </textField>
+                            <popUpButton id="history-placement">
+                                <rect key="frame" x="629" y="105" width="233" height="28"/>
+                                <autoresizingMask key="autoresizingMask"/>
+                                <popUpButtonCell key="cell" type="push" bezelStyle="rounded" alignment="left" lineBreakMode="truncatingTail" borderStyle="borderAndBezel" id="history-placement-cell">
+                                    <behavior key="behavior" lightByBackground="YES" lightByGray="YES"/>
+                                    <font key="font" metaFont="menu"/>
+                                    <menu key="menu" id="history-placement-menu"/>
+                                </popUpButtonCell><connections><action selector="changeScope:" target="history-browser" id="history-placement-action"/></connections>
+                            </popUpButton>
+                            <textField id="history-status">
+                                <rect key="frame" x="20" y="69" width="840" height="22"/>
+                                <autoresizingMask key="autoresizingMask"/>
+                                <textFieldCell key="cell" lineBreakMode="truncatingTail" title="" id="history-status-cell">
+                                    <font key="font" metaFont="system" size="12"/>
+                                    <color key="textColor" name="labelColor" catalog="System" colorSpace="catalog"/>
+                                </textFieldCell>
+                            </textField>
+                            <button id="history-close">
+                                <rect key="frame" x="14" y="17" width="106" height="32"/>
+                                <autoresizingMask key="autoresizingMask"/>
+                                <buttonCell key="cell" type="push" title="Close" bezelStyle="rounded" alignment="center" borderStyle="border" id="history-close-cell">
+                                    <behavior key="behavior" pushIn="YES" lightByBackground="YES" lightByGray="YES"/>
+                                    <font key="font" metaFont="system"/>
+                                </buttonCell><connections><action selector="dismissBrowser:" target="history-browser" id="history-close-action"/></connections>
+                            </button>
+                            <button id="history-compare">
+                                <rect key="frame" x="365" y="17" width="140" height="32"/>
+                                <autoresizingMask key="autoresizingMask"/>
+                                <buttonCell key="cell" type="push" title="Compare" bezelStyle="rounded" alignment="center" borderStyle="border" id="history-compare-cell">
+                                    <behavior key="behavior" pushIn="YES" lightByBackground="YES" lightByGray="YES"/>
+                                    <font key="font" metaFont="system"/>
+                                </buttonCell><connections><action selector="compareVersions:" target="history-browser" id="history-compare-action"/></connections>
+                            </button>
+                            <button id="history-preview">
+                                <rect key="frame" x="509" y="17" width="204" height="32"/>
+                                <autoresizingMask key="autoresizingMask"/>
+                                <buttonCell key="cell" type="push" title="Preview Restoration" bezelStyle="rounded" alignment="center" borderStyle="border" id="history-preview-cell">
+                                    <behavior key="behavior" pushIn="YES" lightByBackground="YES" lightByGray="YES"/>
+                                    <font key="font" metaFont="system"/>
+                                </buttonCell><connections><action selector="review:" target="history-browser" id="history-preview-action"/></connections>
+                            </button>
+                            <button id="history-applyButton">
+                                <rect key="frame" x="718" y="17" width="149" height="32"/>
+                                <autoresizingMask key="autoresizingMask"/>
+                                <buttonCell key="cell" type="push" title="Restore" bezelStyle="rounded" alignment="center" borderStyle="border" id="history-applyButton-cell">
+                                    <behavior key="behavior" pushIn="YES" lightByBackground="YES" lightByGray="YES"/>
+                                    <font key="font" metaFont="system"/>
+                                </buttonCell><connections><action selector="applySelection:" target="history-browser" id="history-applyButton-action"/></connections>
+                            </button>
+                        </subviews>
+                    </view>
+                    <connections>
+                        <outlet property="closeButton" destination="history-close" id="history-close-outlet"/>
+                        <outlet property="reviewButton" destination="history-preview" id="history-preview-outlet"/>
+                        <outlet property="more" destination="history-more" id="history-more-outlet"/>
+                        <outlet property="sourceLabel" destination="history-sourceLabel" id="history-sourceLabel-outlet"/>
+                        <outlet property="source" destination="history-source" id="history-source-outlet"/>
+                        <outlet property="sourceScroll" destination="history-sourceScroll" id="history-sourceScroll-outlet"/>
+                        <outlet property="comparisonLabel" destination="history-comparisonLabel" id="history-comparisonLabel-outlet"/>
+                        <outlet property="comparison" destination="history-comparison" id="history-comparison-outlet"/>
+                        <outlet property="comparisonScroll" destination="history-comparisonScroll" id="history-comparisonScroll-outlet"/>
+                        <outlet property="unitLabel" destination="history-unitLabel" id="history-unitLabel-outlet"/>
+                        <outlet property="unit" destination="history-unit" id="history-unit-outlet"/>
+                        <outlet property="scopeLabel" destination="history-scopeLabel" id="history-scopeLabel-outlet"/>
+                        <outlet property="scope" destination="history-scope" id="history-scope-outlet"/>
+                        <outlet property="targetLabel" destination="history-targetLabel" id="history-targetLabel-outlet"/>
+                        <outlet property="target" destination="history-target" id="history-target-outlet"/>
+                        <outlet property="placementLabel" destination="history-placementLabel" id="history-placementLabel-outlet"/>
+                        <outlet property="placement" destination="history-placement" id="history-placement-outlet"/>
+                        <outlet property="status" destination="history-status" id="history-status-outlet"/>
+                        <outlet property="compare" destination="history-compare" id="history-compare-outlet"/>
+                        <outlet property="applyButton" destination="history-applyButton" id="history-applyButton-outlet"/>
+                    </connections>
+                </viewController>
+                <customObject id="history-responder" userLabel="First Responder" customClass="FirstResponder" sceneMemberID="firstResponder"/>
+            </objects>
+            <point key="canvasLocation" x="3050" y="1580"/>
+        </scene>
     </scenes>
     <resources>
         <image name="arrow.down" catalog="system" width="13" height="14"/>

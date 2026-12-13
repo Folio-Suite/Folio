@@ -5,11 +5,9 @@ SPDX-License-Identifier: MIT
 
 # Adopt idiomatic Swift while retaining the Cocoa Suite
 
-**Ownership decision refined:** [ADR 0019](0019-undokit-package-boundary.md)
-tracks UndoKit source through a submodule while retaining its independent
-repository, native Xcode project, and versioning. The historical acceptance
-below records the decision and scope at that time; ADR 0019 governs the current
-source, workspace, and release boundary.
+[ADR 0019](0019-undokit-package-boundary.md) established UndoKit's independent
+repository and version. [ADR 0021](0021-signed-undokit-binary.md) now governs
+the workspace and binary release boundary. The original acceptance follows.
 
 Accepted by the maintainer on 2026-09-27 in the review of [the migration specification](https://github.com/Folio-Suite/Folio/issues/29). Reimplement the existing Suite in idiomatic Swift while retaining AppKit/storyboards, Core Data, Core Text, the three professional applications, and their public domain Kits. The Objective-C learning objective is fulfilled; stronger data modeling and consistency with the maintainer's other projects now justify migration while the implementation is still small. Target macOS 14 Sonoma and Intel/Apple Silicon with the agreed native and runtime acceptance evidence.
 

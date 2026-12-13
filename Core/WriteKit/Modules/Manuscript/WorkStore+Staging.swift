@@ -215,7 +215,7 @@ extension WorkStore {
     return unit
   }
 
-  private static func updateParagraph(
+  static func updateParagraph(
     _ paragraph: TextParagraph, unit: ContentUnitRecord,
     existing: ParagraphRecord?, context: NSManagedObjectContext,
     changes: inout Changes
