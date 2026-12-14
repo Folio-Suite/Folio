@@ -81,8 +81,8 @@ Swift callers import `WriteKit` and `FolioKit`. The Work's ``Work/manuscript`` a
 The public declarations live in `Interface/`:
 
 - `Work.swift` — Work identity, Manuscript access, persistence, resources, and save reports.
-- `WorkHistorySession.swift`, `WorkHistorySession+Operations.swift`, and
-  `WorkHistorySession+Resources.swift` — durable history errors, checkpoints,
+- `WorkHistorySession.swift`, `WorkHistorySession+Operations.swift`,
+  `WorkHistorySession+Browser.swift` and `WorkHistorySession+Resources.swift` — durable history errors, checkpoints,
   Work operations, and resource commands.
 - `WorkHistoryMenuController.swift` — the native checkpoint menu.
 - `ManuscriptViewController.swift` — the Manuscript sidebar and editor host.
@@ -195,22 +195,19 @@ store to carry that preference, so the host persists its app or per-Work policy
 separately and reapplies it when enabling history after reopening. Suite settings
 UI and policy storage are separate work.
 
-A checkpoint captures the complete supported Manuscript and resource membership. The host must save the
-document successfully before announcing a saved checkpoint. Restoring a checkpoint
-submits a new edit: restoring A after A → B → C makes ordinary Undo return to C.
-``WorkHistoryMenuController`` supplies a bounded dynamic checkpoint menu; its host
-provides native saving and error presentation. Larger host interfaces can use
-``WorkHistorySession/checkpoints(limit:)`` without reconstructing content.
+A checkpoint retains a complete supported Manuscript and resource membership.
+The host must save before announcing a saved checkpoint. Use
+``WorkHistorySession/checkpointPage(after:limit:)`` for bounded metadata and
+``WorkHistoryMenuController/menu(in:)`` with the Document window for comparison
+and restoration. The selection can cover one paragraph, one Content Unit or the
+Work. A confirmed restoration creates a new edit. Undo returns to the displaced Work.
 
-Resource commands use the same ordering and authoritative outcome path as text.
-Pruning schedules and cross-process Work Sessions remain separate work.
-Payloads are bounded complete Manuscript values plus resource descriptors; bytes
-remain in host-owned storage. This is not a minimal-text-delta implementation.
+Commands and receipts store reversible edits, including run formatting, text changes,
+structural splices, titles, order and resource membership. Resource bytes remain
+in host-owned storage. Pruning schedules and cross-process Work Sessions remain separate.
 
-A history-bearing package declares `durable-history-v1` as a required capability
-and includes the history database and registration in `History/`. This is the
-first implementation format; it carries no migration or backward-compatibility
-promise.
+A history-bearing package requires `durable-history-v2` and includes the history
+database and registration in `History/`. Earlier formats are unsupported.
 
 ## Topics
 

@@ -39,6 +39,16 @@ class DevelopmentSigningTest < Minitest::Test
     assert_includes errors, 'Missing host build directory'
   end
 
+  def test_archive_preparation_requires_the_install_staging_root
+    Dir.mktmpdir do |directory|
+      _, errors, status = run_preparation('ACTION' => 'install', 'DEPLOYMENT_LOCATION' => 'YES',
+        'EXPANDED_CODE_SIGN_IDENTITY' => 'fixture', 'BUILT_PRODUCTS_DIR' => directory,
+        'FOLIO_SHARED_FRAMEWORKS_DIR' => '/Library/Frameworks', 'DSTROOT' => nil)
+      refute status.success?
+      assert_includes errors, 'Missing install staging directory'
+    end
+  end
+
   def test_framework_only_build_can_leave_its_unbuilt_host_for_run_or_test
     Dir.mktmpdir do |directory|
       _, errors, status = run_preparation('TARGET_BUILD_DIR' => directory,

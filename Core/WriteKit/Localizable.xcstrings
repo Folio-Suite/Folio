@@ -1297,6 +1297,462 @@
         }
       }
     },
+    "history.browser.added": {
+      "extractionState": "manual",
+      "comment": "Paragraph only present on the right side of the comparison.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Added"
+          }
+        }
+      }
+    },
+    "history.browser.after": {
+      "extractionState": "manual",
+      "comment": "Write checkpoint comparison and restoration. after label or guidance.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Insert after ¶"
+          }
+        }
+      }
+    },
+    "history.browser.bold": {
+      "extractionState": "manual",
+      "comment": "Write checkpoint comparison and restoration. bold label or guidance.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bold"
+          }
+        }
+      }
+    },
+    "history.browser.browse": {
+      "extractionState": "manual",
+      "comment": "Write checkpoint comparison and restoration. browse label or guidance.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Browse Checkpoints…"
+          }
+        }
+      }
+    },
+    "history.browser.center": {
+      "extractionState": "manual",
+      "comment": "Write checkpoint comparison and restoration. center label or guidance.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Centered"
+          }
+        }
+      }
+    },
+    "history.browser.changed": {
+      "extractionState": "manual",
+      "comment": "Text or formatting changed in this paragraph.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Changed"
+          }
+        }
+      }
+    },
+    "history.browser.check": {
+      "extractionState": "manual",
+      "comment": "Write checkpoint comparison and restoration. check label or guidance.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Review changes to the current Work. Restore applies them as one undoable edit."
+          }
+        }
+      }
+    },
+    "history.browser.choose": {
+      "extractionState": "manual",
+      "comment": "Write checkpoint comparison and restoration. choose label or guidance.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Select a paragraph to recover, a Content Unit, or the entire Work."
+          }
+        }
+      }
+    },
+    "history.browser.current": {
+      "extractionState": "manual",
+      "comment": "Write checkpoint comparison and restoration. current label or guidance.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Current Work"
+          }
+        }
+      }
+    },
+    "history.browser.empty": {
+      "extractionState": "manual",
+      "comment": "Write checkpoint comparison and restoration. empty label or guidance.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Create a checkpoint to start comparing versions."
+          }
+        }
+      }
+    },
+    "history.browser.gap": {
+      "extractionState": "manual",
+      "comment": "Write checkpoint comparison and restoration. gap label or guidance.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Paragraph ancestry is unavailable. Compare the snapshots and choose a destination manually."
+          }
+        }
+      }
+    },
+    "history.browser.insert": {
+      "extractionState": "manual",
+      "comment": "Write checkpoint comparison and restoration. insert label or guidance.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Insert at beginning"
+          }
+        }
+      }
+    },
+    "history.browser.invalid": {
+      "extractionState": "manual",
+      "comment": "Write checkpoint comparison and restoration. invalid label or guidance.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This preview is out of date. Compare the versions again."
+          }
+        }
+      }
+    },
+    "history.browser.italic": {
+      "extractionState": "manual",
+      "comment": "Write checkpoint comparison and restoration. italic label or guidance.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Italic"
+          }
+        }
+      }
+    },
+    "history.browser.justified": {
+      "extractionState": "manual",
+      "comment": "Write checkpoint comparison and restoration. justified label or guidance.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Justified"
+          }
+        }
+      }
+    },
+    "history.browser.left": {
+      "extractionState": "manual",
+      "comment": "Write checkpoint comparison and restoration. left label or guidance.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Left aligned"
+          }
+        }
+      }
+    },
+    "history.browser.manual": {
+      "extractionState": "manual",
+      "comment": "Write checkpoint comparison and restoration. manual label or guidance.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose one or more paragraphs to replace, or insert a separate copy."
+          }
+        }
+      }
+    },
+    "history.browser.merge": {
+      "extractionState": "manual",
+      "comment": "Write checkpoint comparison and restoration. merge label or guidance.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Merged"
+          }
+        }
+      }
+    },
+    "history.browser.natural": {
+      "extractionState": "manual",
+      "comment": "Write checkpoint comparison and restoration. natural label or guidance.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Natural alignment"
+          }
+        }
+      }
+    },
+    "history.browser.normal": {
+      "extractionState": "manual",
+      "comment": "Write checkpoint comparison and restoration. normal label or guidance.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No emphasis"
+          }
+        }
+      }
+    },
+    "history.browser.pick": {
+      "extractionState": "manual",
+      "comment": "Write checkpoint comparison and restoration. pick label or guidance.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose destination…"
+          }
+        }
+      }
+    },
+    "history.browser.prior": {
+      "extractionState": "manual",
+      "comment": "Write checkpoint comparison and restoration. prior label or guidance.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Before restoration"
+          }
+        }
+      }
+    },
+    "history.browser.proposed": {
+      "extractionState": "manual",
+      "comment": "Write checkpoint comparison and restoration. proposed label or guidance.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "After restoration"
+          }
+        }
+      }
+    },
+    "history.browser.related": {
+      "extractionState": "manual",
+      "comment": "Write checkpoint comparison and restoration. related label or guidance.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Related"
+          }
+        }
+      }
+    },
+    "history.browser.removed": {
+      "extractionState": "manual",
+      "comment": "Paragraph only present on the left side of the comparison.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Removed"
+          }
+        }
+      }
+    },
+    "history.browser.replace": {
+      "extractionState": "manual",
+      "comment": "Write checkpoint comparison and restoration. replace label or guidance.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Replace ¶"
+          }
+        }
+      }
+    },
+    "history.browser.replaced": {
+      "extractionState": "manual",
+      "comment": "Write checkpoint comparison and restoration. replaced label or guidance.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Replace selected paragraphs"
+          }
+        }
+      }
+    },
+    "history.browser.right": {
+      "extractionState": "manual",
+      "comment": "Write checkpoint comparison and restoration. right label or guidance.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Right aligned"
+          }
+        }
+      }
+    },
+    "history.browser.same": {
+      "extractionState": "manual",
+      "comment": "Write checkpoint comparison and restoration. same label or guidance.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The proposed restoration would leave the current Work unchanged."
+          }
+        }
+      }
+    },
+    "history.browser.selected": {
+      "extractionState": "manual",
+      "comment": "Write checkpoint comparison and restoration. selected label or guidance.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Selected paragraphs"
+          }
+        }
+      }
+    },
+    "history.browser.singleUnit": {
+      "extractionState": "manual",
+      "comment": "Write checkpoint comparison and restoration. singleUnit label or guidance.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Content Unit"
+          }
+        }
+      }
+    },
+    "history.browser.split": {
+      "extractionState": "manual",
+      "comment": "Write checkpoint comparison and restoration. split label or guidance.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Split"
+          }
+        }
+      }
+    },
+    "history.browser.stress": {
+      "extractionState": "manual",
+      "comment": "Write checkpoint comparison and restoration. stress label or guidance.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Emphasis"
+          }
+        }
+      }
+    },
+    "history.browser.strike": {
+      "extractionState": "manual",
+      "comment": "Write checkpoint comparison and restoration. strike label or guidance.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Strikethrough"
+          }
+        }
+      }
+    },
+    "history.browser.strong": {
+      "extractionState": "manual",
+      "comment": "Write checkpoint comparison and restoration. strong label or guidance.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Strong Emphasis"
+          }
+        }
+      }
+    },
+    "history.browser.underline": {
+      "extractionState": "manual",
+      "comment": "Write checkpoint comparison and restoration. underline label or guidance.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Underline"
+          }
+        }
+      }
+    },
+    "history.browser.veryStrong": {
+      "extractionState": "manual",
+      "comment": "Write checkpoint comparison and restoration. veryStrong label or guidance.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Very Strong Emphasis"
+          }
+        }
+      }
+    },
+    "history.browser.whole": {
+      "extractionState": "manual",
+      "comment": "Write checkpoint comparison and restoration. whole label or guidance.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Entire Work"
+          }
+        }
+      }
+    },
     "manuscript.add-content-unit": {
       "comment": "Accessibility label for adding a Content Unit to the Manuscript. Content Unit and Manuscript are Folio domain terms.",
       "extractionState": "manual",
@@ -2133,6 +2589,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "Use the Work’s history session to import or remove resources."
+          }
+        }
+      }
+    },
+    "work-history.unsupported-format": {
+      "extractionState": "manual",
+      "comment": "This version of Write does not migrate earlier history formats.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This Work uses an earlier history format that Write cannot open. The original Work is unchanged."
           }
         }
       }

@@ -7,13 +7,16 @@
         <relationship name="manuscript" optional="YES" maxCount="1" deletionRule="Nullify" destinationEntity="Manuscript" inverseName="contentUnits" inverseEntity="Manuscript"/>
         <relationship name="paragraphs" toMany="YES" minCount="1" deletionRule="Cascade" ordered="YES" destinationEntity="Paragraph" inverseName="unit" inverseEntity="Paragraph"/>
         <relationship name="work" minCount="1" maxCount="1" deletionRule="Nullify" destinationEntity="Work" inverseName="units" inverseEntity="Work"/>
+        <fetchIndex name="byContentUnitIdentity">
+            <fetchIndexElement property="identifier" type="Binary" order="ascending"/>
+        </fetchIndex>
     </entity>
     <entity name="HistoryReceipt" representedClassName="WorkHistoryReceiptRecord" syncable="YES" codeGenerationType="category">
         <attribute name="accepted" attributeType="Boolean" defaultValueString="NO" usesScalarValueType="YES"/>
         <attribute name="commandID" attributeType="String"/>
         <attribute name="evidence" attributeType="Binary"/>
         <attribute name="fingerprint" attributeType="String"/>
-        <relationship name="work" minCount="1" maxCount="1" deletionRule="Nullify" destinationEntity="Work" inverseName="historyReceipts" inverseEntity="Work"/>
+        <attribute name="workIdentifier" attributeType="String"/>
         <uniquenessConstraints>
             <uniquenessConstraint>
                 <constraint value="commandID"/>
@@ -30,6 +33,9 @@
         <attribute name="identifier" attributeType="String"/>
         <relationship name="runs" optional="YES" toMany="YES" deletionRule="Cascade" ordered="YES" destinationEntity="Run" inverseName="paragraph" inverseEntity="Run"/>
         <relationship name="unit" minCount="1" maxCount="1" deletionRule="Nullify" destinationEntity="ContentUnit" inverseName="paragraphs" inverseEntity="ContentUnit"/>
+        <fetchIndex name="byParagraphIdentity">
+            <fetchIndexElement property="identifier" type="Binary" order="ascending"/>
+        </fetchIndex>
     </entity>
     <entity name="Run" representedClassName="RunRecord" syncable="YES" codeGenerationType="category">
         <attribute name="bold" attributeType="Boolean" defaultValueString="NO" usesScalarValueType="YES"/>
@@ -41,10 +47,10 @@
         <relationship name="paragraph" minCount="1" maxCount="1" deletionRule="Nullify" destinationEntity="Paragraph" inverseName="runs" inverseEntity="Paragraph"/>
     </entity>
     <entity name="Work" representedClassName="WorkRecord" syncable="YES" codeGenerationType="category">
+        <attribute name="historyRevision" attributeType="Integer 64" minValueString="0" defaultValueString="0" usesScalarValueType="YES"/>
         <attribute name="formatVersion" attributeType="Integer 16" minValueString="1" maxValueString="1" defaultValueString="1" usesScalarValueType="YES"/>
         <attribute name="identifier" attributeType="String"/>
         <attribute name="resourceMembership" optional="YES" attributeType="Binary"/>
-        <relationship name="historyReceipts" optional="YES" toMany="YES" deletionRule="Cascade" destinationEntity="HistoryReceipt" inverseName="work" inverseEntity="HistoryReceipt"/>
         <relationship name="manuscript" minCount="1" maxCount="1" deletionRule="Cascade" destinationEntity="Manuscript" inverseName="work" inverseEntity="Manuscript"/>
         <relationship name="units" toMany="YES" minCount="1" deletionRule="Cascade" destinationEntity="ContentUnit" inverseName="work" inverseEntity="ContentUnit"/>
     </entity>

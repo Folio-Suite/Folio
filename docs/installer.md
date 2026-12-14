@@ -20,15 +20,10 @@ historical checklists as reference when distribution is deliberately resumed.
 | `/Applications/Folio/Composer.app` | Composer and its bundled ComposerXPCService |
 | `/Library/Frameworks` | FolioKit, WriteKit, ResearchKit, ComposerKit, UndoKit, TypographyKit |
 
-The apps link shared Kits from `/Library/Frameworks` without embedding Folio Kit
-copies. Swift package dependencies are embedded in each app's
-`Contents/Frameworks`: only generated `Algorithms_*_PackageProduct.framework`,
-`Collections_*_PackageProduct.framework`, `Defaults_*_PackageProduct.framework`,
-and `RealModule_*_PackageProduct.framework` products, plus
-`libswiftCompatibilitySpan.dylib`, are accepted there. Packaging copies their
-signed contents and records their files in the payload manifest; it does not
-re-sign them. Suite Kit frameworks, unapproved frameworks or dylibs, test bundles,
-and debug-symbol bundles remain rejected inside app bundles. Framework resources
+The apps link shared Kits from `/Library/Frameworks`. Packaging rejects embedded
+frameworks and dylibs in current Suite builds, including unused Swift package
+products. Archived schema 1 and 2 candidates retain their original package
+allowlist. Test bundles and debug-symbol bundles are excluded. Framework resources
 remain in their owning framework bundles. Installed files belong to
 `root:wheel`; directories and executable files use 0755, other regular files 0644.
 Framework symlinks retain their relative targets. Bundle relocation is disabled.
@@ -169,15 +164,15 @@ establish Intel, upgrade, notarization, or full localization coverage.
 of the three services from a signed Suite build. It preserves the service
 signatures, signs the harness with the supplied identity, and records file hashes
 and source provenance in `probe.json`. It does not modify or install shipping
-apps. Build with the same team used for the services and installed frameworks:
+apps. Sign the harness with the same team used for the services.
 
 ```sh
 ruby scripts/build-xpc-probe.rb --products /path/to/Build/Products/Release \
   --output /tmp/folio-xpc-probe --identity "$FOLIO_SIGNING_IDENTITY"
 ```
 
-Copy the complete `FolioXPCProbe.app` to the test Mac, which must already have the
-matching Suite frameworks installed. Run its executable from a terminal or SSH:
+Copy the complete `FolioXPCProbe.app` to the test Mac. The diagnostic services use
+Foundation and require no installed Kits. Run the executable from a terminal or SSH.
 
 ```sh
 /path/to/FolioXPCProbe.app/Contents/MacOS/FolioXPCProbe 120

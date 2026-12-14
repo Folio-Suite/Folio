@@ -5,6 +5,8 @@ SPDX-License-Identifier: MIT
 
 # Track UndoKit as an independently versioned submodule
 
+[ADR 0021](0021-signed-undokit-binary.md) supersedes the submodule and distribution decisions below. Independent versioning continues.
+
 Accepted by the maintainer on 2026-10-08 as the source and distribution
 refinement to [ADR 0015](0015-swift-suite-and-independent-frameworks.md). The
 Folio repository tracks [Folio-Suite/UndoKit](https://github.com/Folio-Suite/UndoKit)
@@ -55,4 +57,4 @@ distribution remain deferred. ADR 0015 remains the record of the earlier Swift
 and framework-independence decision; its Folio-first generic boundary and
 host-owned semantics remain in force. Existing Folio integration contracts
 continue to define the host boundary. Historical source and design evidence
-remain in the submodule's [provenance record](../../UndoKit/UPSTREAM.md).
+remain in the submodule's [provenance record](https://github.com/Folio-Suite/UndoKit/blob/1.0.0/UPSTREAM.md).

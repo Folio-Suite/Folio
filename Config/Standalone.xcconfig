@@ -5,5 +5,7 @@
 // Native projects inherit their own identity; do not override independent dependencies.
 
 FOLIO_DISTRIBUTION = standalone
-CONFIGURATION_BUILD_DIR = $(BUILD_DIR)/$(CONFIGURATION)$(EFFECTIVE_PLATFORM_NAME)-standalone
-LD_RUNPATH_SEARCH_PATHS = @executable_path/../Frameworks @executable_path/../../../../Frameworks @loader_path/Frameworks
+// Xcode signs the unassembled apps before the wrapper embeds Kits in separate final copies.
+CONFIGURATION_BUILD_DIR = $(BUILD_DIR)/$(CONFIGURATION)$(EFFECTIVE_PLATFORM_NAME)-standalone-inputs
+// Preserve each target's own relative paths. Only XPC services need the longer path back to the app.
+FOLIO_SHARED_FRAMEWORKS_DIR =

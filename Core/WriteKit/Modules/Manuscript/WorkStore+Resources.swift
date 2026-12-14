@@ -181,14 +181,14 @@ final class WorkResourceStore {
     let previous = try decodeManifest(Data(contentsOf: url))
     let manifest = WorkPackageManifest(
       formatVersion: 2,
-      requiredCapabilities: ["opaque-resources-v1", "durable-history-v1"],
+      requiredCapabilities: ["opaque-resources-v1", "durable-history-v2"],
       resources: previous.resources)
     let encoder = JSONEncoder()
     encoder.outputFormatting = [.sortedKeys]
     try encoder.encode(manifest).write(to: url, options: .atomic)
   }
 
-  static func read(from packageURL: URL) throws -> WorkResourceStore {
+  private static func checkedManifest(at packageURL: URL) throws -> WorkPackageManifest {
     let manifestURL = packageURL.appendingPathComponent("Package.json")
     try checkRegularFile(manifestURL)
     let attributes = try FileManager.default.attributesOfItem(atPath: manifestURL.path)
@@ -196,18 +196,26 @@ final class WorkResourceStore {
       throw WorkStore.resourceError()
     }
     let manifest = try decodeManifest(Data(contentsOf: manifestURL))
+    if manifest.requiredCapabilities.contains("durable-history-v1") {
+      throw WorkHistoryError.unsupportedHistory
+    }
     guard manifest.formatVersion == 2,
       manifest.requiredCapabilities == ["opaque-resources-v1"]
-        || manifest.requiredCapabilities == ["opaque-resources-v1", "durable-history-v1"],
+        || manifest.requiredCapabilities == ["opaque-resources-v1", "durable-history-v2"],
       manifest.resources.count <= 4_096
     else { throw WorkStore.resourceError() }
-    let historyExpected = manifest.requiredCapabilities.contains("durable-history-v1")
+    let historyExpected = manifest.requiredCapabilities.contains("durable-history-v2")
     guard
       historyExpected
         == FileManager.default.fileExists(atPath: packageURL.appendingPathComponent("History").path)
     else {
       throw WorkStore.resourceError()
     }
+    return manifest
+  }
+
+  static func read(from packageURL: URL) throws -> WorkResourceStore {
+    let manifest = try checkedManifest(at: packageURL)
     let resourceDirectory = packageURL.appendingPathComponent("Resources", isDirectory: true)
     let directoryValues = try resourceDirectory.resourceValues(forKeys: [
       .isDirectoryKey, .isSymbolicLinkKey,

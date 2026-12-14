@@ -79,14 +79,10 @@ else
 fi
 for app in "${apps[@]}"; do
     if $unsigned; then
-        ruby "$repo_root/scripts/normalize-standalone-rpaths.rb" "$products/$app.app" --unsigned
-        ruby "$repo_root/scripts/check-standalone-app.rb" "$products/$app.app" --unsigned
+        ruby "$repo_root/scripts/assemble-standalone-app.rb" "$products/$app.app" --unsigned
+    elif [[ -n "$identity" ]]; then
+        ruby "$repo_root/scripts/assemble-standalone-app.rb" "$products/$app.app" --identity "$identity"
     else
-        if [[ -n "$identity" ]]; then
-            ruby "$repo_root/scripts/normalize-standalone-rpaths.rb" "$products/$app.app" --identity "$identity"
-        else
-            ruby "$repo_root/scripts/normalize-standalone-rpaths.rb" "$products/$app.app"
-        fi
-        ruby "$repo_root/scripts/check-standalone-app.rb" "$products/$app.app"
+        ruby "$repo_root/scripts/assemble-standalone-app.rb" "$products/$app.app"
     fi
 done

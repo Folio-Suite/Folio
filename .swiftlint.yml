@@ -16,8 +16,6 @@ included:
   - Composer/ComposerXPCService
   - TypographyKit/TypographyKit
   - TypographyKit/TypographyKitTests
-  - UndoKit/UndoKit
-  - UndoKit/UndoKitTests
 
 opt_in_rules:
   # Product safety and lifecycle mistakes.

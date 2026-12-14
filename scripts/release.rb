@@ -9,6 +9,7 @@ require 'optparse'
 require 'securerandom'
 require 'time'
 require_relative 'suite-products'
+require_relative 'undokit'
 
 # Public entry point for coordinated Suite release preparation and validation.
 class SuiteRelease
@@ -64,27 +65,7 @@ class SuiteRelease
   end
 
   def undokit_identity(root)
-    entry = capture('git', '-C', root, 'ls-tree', 'HEAD', '--', 'UndoKit')
-    revision = entry[/\A160000 commit ([0-9a-f]{40,64})\tUndoKit\z/, 1]
-    raise 'UndoKit must be a pinned Git submodule' unless revision
-    directory = File.join(root, 'UndoKit')
-    metadata = File.join(directory, '.git')
-    raise 'UndoKit submodule is not initialized' unless File.file?(metadata) || File.directory?(metadata)
-    top = capture('git', '-C', directory, 'rev-parse', '--show-toplevel')
-    raise 'UndoKit submodule is not initialized' unless File.realpath(top) == File.realpath(directory)
-    actual = capture('git', '-C', directory, 'rev-parse', 'HEAD')
-    raise 'UndoKit revision does not match the committed submodule pin' unless actual == revision
-    status = capture('git', '-C', directory, 'status', '--porcelain', '--untracked-files=all', '--ignore-submodules=none')
-    raise 'UndoKit source is dirty; commit source changes before recording a candidate' unless status.empty?
-    config = File.read(File.join(directory, 'Project.xcconfig'))
-    version = config[/^MARKETING_VERSION = (\d+\.\d+\.\d+)$/, 1]
-    build = config[/^CURRENT_PROJECT_VERSION = (\d+)$/, 1]
-    raise 'Invalid UndoKit version configuration' unless version && build
-    identity = { 'revision' => revision, 'version' => version, 'build' => build_number(build).to_s }
-    tags = capture('git', '-C', directory, 'tag', '--points-at', 'HEAD').lines.map(&:strip)
-    tag = tags.find { |item| item == version || item == "v#{version}" }
-    identity['tag'] = tag if tag
-    identity
+    UndoKit.pin(File.join(root, 'Packages/UndoKit/Package.swift'))
   end
 
   def build_number(value)
@@ -123,15 +104,23 @@ class SuiteRelease
 
   def candidate_identity(directory)
     candidate = read_json(File.join(directory, 'release.json'))
-    unless [1, 2].include?(candidate['schema']) && [true, false].include?(candidate['dirty']) &&
+    unless [1, 2, 3].include?(candidate['schema']) && [true, false].include?(candidate['dirty']) &&
            (!candidate['dirty'] || candidate['source_patch'].is_a?(String)) &&
            /\A[0-9a-f]{40,64}\z/.match?(candidate['revision'].to_s) &&
            /\A\d+\.\d+\.\d+\z/.match?(candidate['version'].to_s) &&
            (['Shared configuration', 'Folio scheme'].include?(candidate['numbering']) || candidate['ledger_id'].is_a?(String))
       raise 'Invalid candidate identity'
     end
-    if candidate['schema'] == 2 || candidate.key?('undokit')
+    if candidate['schema'] >= 2 || candidate.key?('undokit')
       undokit = candidate['undokit']
+      if candidate['schema'] == 3
+        unless undokit.is_a?(Hash) && %w[certificate cdhash sha256].all? { |key| /\A[a-f0-9]{64}\z/.match?(undokit[key].to_s) } &&
+               /\A[A-Z0-9]{10}\z/.match?(undokit['team'].to_s) && undokit['uuids'].is_a?(Array) &&
+               undokit['uuids'].length == 2 && undokit['uuids'].all? { |id| /\A[A-F0-9-]{36}\z/.match?(id.to_s) } &&
+               undokit['url'] == "https://github.com/Folio-Suite/UndoKit/releases/download/#{undokit['version']}/UndoKit-#{undokit['version']}-build#{undokit['build']}.xcframework.zip"
+          raise 'Invalid candidate UndoKit identity'
+        end
+      end
       unless undokit.is_a?(Hash) && undokit['revision'].is_a?(String) &&
              /\A(?:[0-9a-f]{40}|[0-9a-f]{64})\z/.match?(undokit['revision']) &&
              undokit['version'].is_a?(String) && /\A\d+\.\d+\.\d+\z/.match?(undokit['version']) &&
@@ -167,6 +156,10 @@ class SuiteRelease
       unless plist['CFBundleShortVersionString'] == expected_identity['version'] && plist['CFBundleVersion'] == expected_identity['build']
         raise "#{bundle}: expected #{expected_identity['version']} (#{expected_identity['build']}), found #{plist['CFBundleShortVersionString']} (#{plist['CFBundleVersion']})"
       end
+      if name == 'UndoKit' && expected_identity.key?('uuids')
+        ids = capture('dwarfdump', '--uuid', File.join(products, bundle, name)).scan(/^UUID: ([A-F0-9-]+)/).flatten
+        raise "Unexpected UndoKit runtime in #{bundle}" unless ids.sort == expected_identity.fetch('uuids').sort
+      end
     end
     puts "Suite identity verified: #{identity['version']} (#{identity['build']}), UndoKit #{identity.fetch('undokit').fetch('version')} (#{identity.fetch('undokit').fetch('build')}) across shipping bundles and embedded copies"
   end
@@ -192,7 +185,7 @@ class SuiteRelease
     @options.delete('candidate')
     verify
     write_json(File.join(directory, 'release.json'), after.merge(
-      'schema' => 2, 'numbering' => 'Shared configuration', 'prepared_at' => Time.now.utc.iso8601))
+      'schema' => 3, 'numbering' => 'Shared configuration', 'prepared_at' => Time.now.utc.iso8601))
     write_json(File.join(directory, "build-#{configuration}.json"),
                { 'identity' => after, 'configuration' => configuration,
                  'xcode' => capture('xcodebuild', '-version'), 'command' => command,
@@ -208,7 +201,7 @@ class SuiteRelease
     raise 'Source changed during candidate preparation' unless source_identity == identity
     FileUtils.mkdir_p(output)
     write_json(File.join(output, 'release.json'), identity.merge(
-      'schema' => 2, 'numbering' => 'Shared configuration', 'prepared_at' => Time.now.utc.iso8601))
+      'schema' => 3, 'numbering' => 'Shared configuration', 'prepared_at' => Time.now.utc.iso8601))
     puts "Recorded #{identity['version']} (#{identity['build']}) at #{output}; build number unchanged"
   end
 end

@@ -7,15 +7,11 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
-		2810F80435E8A6207491FE17 /* Defaults in Frameworks */ = {isa = PBXBuildFile; productRef = FE0DE3726C078D1175B1CB56 /* Defaults */; };
-		6B5F87042E4FC58FDAC10306 /* Collections in Frameworks */ = {isa = PBXBuildFile; productRef = F8F61DFDA974CC7B4F4F8243 /* Collections */; };
-		7C3CA41BB926C3684813FAF7 /* Algorithms in Frameworks */ = {isa = PBXBuildFile; productRef = 361D9D64EC5B1CD68DA8C37B /* Algorithms */; };
 		A1641DDE306AD6B6004824F1 /* ComposerKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = A1641DDA306AD6B6004824F1 /* ComposerKit.framework */; };
 		A1641DE0306AD6B6004824F1 /* FolioKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = A1641DDB306AD6B6004824F1 /* FolioKit.framework */; };
 		A1641DE2306AD6B6004824F1 /* ResearchKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = A1641DDC306AD6B6004824F1 /* ResearchKit.framework */; };
 		A1641DE4306AD6B6004824F1 /* WriteKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = A1641DDD306AD6B6004824F1 /* WriteKit.framework */; };
 		A1CCD310305744DF004B4721 /* ResearchXPCService.xpc in Embed XPC Services */ = {isa = PBXBuildFile; fileRef = A1CCD305305744DF004B4721 /* ResearchXPCService.xpc */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
-		A1CCD32430574594004B4721 /* FolioKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = A1F83B183050BBAB00DEB96A /* FolioKit.framework */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -64,7 +60,6 @@
 		A1641DDC306AD6B6004824F1 /* ResearchKit.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; path = ResearchKit.framework; sourceTree = BUILT_PRODUCTS_DIR; };
 		A1641DDD306AD6B6004824F1 /* WriteKit.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; path = WriteKit.framework; sourceTree = BUILT_PRODUCTS_DIR; };
 		A1CCD305305744DF004B4721 /* ResearchXPCService.xpc */ = {isa = PBXFileReference; explicitFileType = "wrapper.xpc-service"; includeInIndex = 0; path = ResearchXPCService.xpc; sourceTree = BUILT_PRODUCTS_DIR; };
-		A1F83B183050BBAB00DEB96A /* FolioKit.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; path = FolioKit.framework; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
@@ -117,9 +112,6 @@
 		A1064890304DFD5C001A21A6 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			files = (
-				2810F80435E8A6207491FE17 /* Defaults in Frameworks */,
-				6B5F87042E4FC58FDAC10306 /* Collections in Frameworks */,
-				7C3CA41BB926C3684813FAF7 /* Algorithms in Frameworks */,
 				A1641DDE306AD6B6004824F1 /* ComposerKit.framework in Frameworks */,
 				A1641DE4306AD6B6004824F1 /* WriteKit.framework in Frameworks */,
 				A1641DE0306AD6B6004824F1 /* FolioKit.framework in Frameworks */,
@@ -139,7 +131,6 @@
 		A1CCD302305744DF004B4721 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			files = (
-				A1CCD32430574594004B4721 /* FolioKit.framework in Frameworks */,
 			);
 		};
 /* End PBXFrameworksBuildPhase section */
@@ -176,7 +167,6 @@
 				A1641DDB306AD6B6004824F1 /* FolioKit.framework */,
 				A1641DDC306AD6B6004824F1 /* ResearchKit.framework */,
 				A1641DDD306AD6B6004824F1 /* WriteKit.framework */,
-				A1F83B183050BBAB00DEB96A /* FolioKit.framework */,
 			);
 			name = Frameworks;
 			sourceTree = "<group>";
@@ -189,7 +179,6 @@
 			buildConfigurationList = A10648C1304DFD5D001A21A6 /* Build configuration list for PBXNativeTarget "Research" */;
 			buildPhases = (
 				F01200000000000000000015 /* Embed XPC Services */,
-				D80000000000000000000001 /* Embed standalone Kits */,
 				A106488F304DFD5C001A21A6 /* Sources */,
 				A1064890304DFD5C001A21A6 /* Frameworks */,
 				A1064891304DFD5C001A21A6 /* Resources */,
@@ -204,11 +193,6 @@
 				A1064895304DFD5C001A21A6 /* Research */,
 			);
 			name = Research;
-			packageProductDependencies = (
-				FE0DE3726C078D1175B1CB56 /* Defaults */,
-				F8F61DFDA974CC7B4F4F8243 /* Collections */,
-				361D9D64EC5B1CD68DA8C37B /* Algorithms */,
-			);
 			productName = Research;
 			productReference = A1064893304DFD5C001A21A6 /* Research.app */;
 			productType = "com.apple.product-type.application";
@@ -364,35 +348,6 @@
 			);
 		};
 /* End PBXResourcesBuildPhase section */
-
-/* Begin PBXShellScriptBuildPhase section */
-		D80000000000000000000001 /* Embed standalone Kits */ = {
-			isa = PBXShellScriptBuildPhase;
-			alwaysOutOfDate = 1;
-			inputPaths = (
-				"$(SRCROOT)/../scripts/embed-standalone-frameworks.sh",
-				"$(BUILT_PRODUCTS_DIR)/FolioKit.framework",
-				"$(BUILT_PRODUCTS_DIR)/WriteKit.framework",
-				"$(BUILT_PRODUCTS_DIR)/ResearchKit.framework",
-				"$(BUILT_PRODUCTS_DIR)/ComposerKit.framework",
-				"$(BUILT_PRODUCTS_DIR)/UndoKit.framework",
-				"$(BUILT_PRODUCTS_DIR)/TypographyKit.framework",
-			);
-			name = "Embed standalone Kits";
-			outputPaths = (
-				"$(TARGET_BUILD_DIR)/$(FRAMEWORKS_FOLDER_PATH)/FolioKit.framework",
-				"$(TARGET_BUILD_DIR)/$(FRAMEWORKS_FOLDER_PATH)/WriteKit.framework",
-				"$(TARGET_BUILD_DIR)/$(FRAMEWORKS_FOLDER_PATH)/ResearchKit.framework",
-				"$(TARGET_BUILD_DIR)/$(FRAMEWORKS_FOLDER_PATH)/ComposerKit.framework",
-				"$(TARGET_BUILD_DIR)/$(FRAMEWORKS_FOLDER_PATH)/UndoKit.framework",
-				"$(TARGET_BUILD_DIR)/$(FRAMEWORKS_FOLDER_PATH)/TypographyKit.framework",
-			);
-			shellPath = /bin/bash;
-			shellScript = (
-				"\"${SRCROOT}/../scripts/embed-standalone-frameworks.sh\"",
-			);
-		};
-/* End PBXShellScriptBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
 		A106488F304DFD5C001A21A6 /* Sources */ = {
@@ -881,11 +836,6 @@
 /* End XCRemoteSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
-		361D9D64EC5B1CD68DA8C37B /* Algorithms */ = {
-			isa = XCSwiftPackageProductDependency;
-			package = 90E915C05DDD740A65F1B08A /* XCRemoteSwiftPackageReference "swift-algorithms" */;
-			productName = Algorithms;
-		};
 		40CE0475201E913BD379C942 /* SwiftLintBuildToolPlugin */ = {
 			isa = XCSwiftPackageProductDependency;
 			package = 8C2B2309948D976BA7E0EE3F /* XCRemoteSwiftPackageReference "SwiftLintPlugins" */;
@@ -905,16 +855,6 @@
 			isa = XCSwiftPackageProductDependency;
 			package = 8C2B2309948D976BA7E0EE3F /* XCRemoteSwiftPackageReference "SwiftLintPlugins" */;
 			productName = "plugin:SwiftLintBuildToolPlugin";
-		};
-		F8F61DFDA974CC7B4F4F8243 /* Collections */ = {
-			isa = XCSwiftPackageProductDependency;
-			package = 6F23A0399AA1D4541CF1E0E6 /* XCRemoteSwiftPackageReference "swift-collections" */;
-			productName = Collections;
-		};
-		FE0DE3726C078D1175B1CB56 /* Defaults */ = {
-			isa = XCSwiftPackageProductDependency;
-			package = 8238851A50D176EF1283C4E4 /* XCRemoteSwiftPackageReference "Defaults" */;
-			productName = Defaults;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};

@@ -7,7 +7,7 @@ SPDX-License-Identifier: MIT
 
 The maintainer accepted specification #29 and its migration sequence on 2026-09-27, then authorized publication and retirement of the original UndoKit repository after preservation. This handoff performs no product implementation. [ADR 0015](../adr/0015-swift-suite-and-independent-frameworks.md) records the adopted direction.
 
-The source and distribution plan was subsequently refined by [ADR 0019](../adr/0019-undokit-package-boundary.md): the old repository remains retired, while the new Folio-Suite repository is tracked as a submodule. Its Swift Package product remains available to other consumers. Objective-C interfaces and XCFramework distribution remain deferred.
+[ADR 0019](../adr/0019-undokit-package-boundary.md) established UndoKit's independent ownership. [ADR 0021](../adr/0021-signed-undokit-binary.md) now specifies how Folio consumes its signed release.
 
 There are 36 successor tickets: ten migration/acceptance slices, eleven retained UndoKit decisions/proofs, and fifteen follow-on slices or design questions. Implementation/preparation tickets carry `ready-for-agent`; design and proof tickets carry `needs-triage` and require the stated human review. Native GitHub parent and blocking relationships are authoritative. A ready label never bypasses open blockers. Completed U0/T0 scaffolds and probe #22 are referenced, not duplicated.
 
@@ -126,21 +126,21 @@ Typography stories include both foundation support and later behavior: T1/C1 def
 ## UndoKit preservation
 
 The maintainer accepted U6 ([#46](https://github.com/Folio-Suite/Folio/issues/46))
-on 2026-09-29. The [measurement plan](../../UndoKit/docs/acceptance-measurement-plan.md)
+on 2026-09-29. The [measurement plan](https://github.com/Folio-Suite/UndoKit/blob/1.0.0/docs/production-scale.md)
 records mandatory workloads, exploratory multi-GiB cases, advisory timings,
 resource targets, candidate request limits, cancellation and four-proof evidence.
 All #47–#50 proofs remain required and need maintainer review; numeric candidates
 are not validated production ceilings. No benchmark is claimed passed.
 
 The maintainer accepted U5 ([#45](https://github.com/Folio-Suite/Folio/issues/45))
-on 2026-09-29. The [store-lifecycle contract](../../UndoKit/docs/store-lifecycle-contract.md)
+on 2026-09-29. The [store-lifecycle contract](https://github.com/Folio-Suite/UndoKit/blob/1.0.0/docs/store-lifecycle-contract.md)
 records host registration, the app-owned Application Support default, ownership,
 copying, compatibility, recovery, closing, checkpoints, omission and full-footprint
 capacity safeguards. U6 now records candidate budgets; storage proof remains #49 with
 related #47–#50 evidence. This accepts design without implementing persistence.
 
 The maintainer accepted U4 ([#44](https://github.com/Folio-Suite/Folio/issues/44))
-on 2026-09-29. The [native-routing contract](../../UndoKit/docs/native-routing-contract.md)
+on 2026-09-29. The [native-routing contract](https://github.com/Folio-Suite/UndoKit/blob/1.0.0/docs/native-routing-contract.md)
 records the reusable bridge, ordered native invocations, host editing barriers,
 local text and view policies, rejection, interference and restored availability.
 Host obligations are normative documentation requirements. Concrete AppKit proof
@@ -148,14 +148,14 @@ remains in #48 under the accepted U6 plan; accepting design does not implement t
 
 The maintainer accepted U3 ([#43](https://github.com/Folio-Suite/Folio/issues/43))
 on 2026-09-29 after the isolated Swift feasibility proof. The
-[typed-interface contract](../../UndoKit/docs/typed-interface-contract.md)
+[typed-interface contract](https://github.com/Folio-Suite/UndoKit/blob/1.0.0/docs/typed-interface-contract.md)
 records adapters, codecs including binary property lists, asynchronous ordered
 submission, bounded queries and the proof's limits. Prototype source and results
 remain on a separate evidence branch. U4 and U5 record native routing and storage
 lifecycle behavior; U6 records budgets and runtime proof continues in #47–#50.
 
 The maintainer accepted U2 ([#42](https://github.com/Folio-Suite/Folio/issues/42))
-on 2026-09-29. The [history-retention contract](../../UndoKit/docs/history-retention-contract.md)
+on 2026-09-29. The [history-retention contract](https://github.com/Folio-Suite/UndoKit/blob/1.0.0/docs/history-retention-contract.md)
 records restoration, shared Undo/Redo depth, checkpoints, independent retention
 holds and safe consolidation. This resolves the design gate; U6 now defines the
 measurement plan and #50 owns branching/retention proof. The ticket graph above

@@ -10,8 +10,7 @@ require_relative 'suite-products'
 
 # Packages an explicitly recorded build; never invokes Installer.
 class SuitePackage
-  SWIFT_PACKAGE_FRAMEWORK = /\A(?:Algorithms|Collections|Defaults|RealModule)_[A-Za-z0-9-]+_PackageProduct\.framework\z/
-  SWIFT_COMPATIBILITY_DYLIB = 'libswiftCompatibilitySpan.dylib'
+  ARCHIVED_PACKAGE_FRAMEWORK = /\A(?:Algorithms|Collections|Defaults|RealModule)_[A-Za-z0-9-]+_PackageProduct\.framework\z/
 
   def initialize(arguments)
     @options = {}
@@ -44,17 +43,18 @@ class SuitePackage
     bundles = SuiteProducts::BUNDLES
     bundles.each do |bundle|
       root = File.join(products, bundle)
-      app = bundle.end_with?('.app')
+      # Earlier candidates shipped SwiftPM frameworks and their compatibility library.
+      archived_app = identity.fetch('schema') < 3 && bundle.end_with?('.app')
       framework_directory = File.join(root, 'Contents', 'Frameworks')
       embedded = Dir.glob(File.join(root, '**', '*.framework'))
       unwanted_framework = embedded.find do |path|
-        !app || File.dirname(path) != framework_directory || !SWIFT_PACKAGE_FRAMEWORK.match?(File.basename(path))
+        !archived_app || File.dirname(path) != framework_directory || !ARCHIVED_PACKAGE_FRAMEWORK.match?(File.basename(path))
       end
       if unwanted_framework
         raise "Unexpected embedded framework in #{bundle}: #{File.basename(unwanted_framework)}; build the installed Suite configuration"
       end
       unexpected_dylib = Dir.glob(File.join(root, '**', '*.dylib')).find do |path|
-        !(app && File.dirname(path) == framework_directory && File.basename(path) == SWIFT_COMPATIBILITY_DYLIB)
+        !(archived_app && File.dirname(path) == framework_directory && File.basename(path) == 'libswiftCompatibilitySpan.dylib')
       end
       unwanted = unexpected_dylib || Dir.glob(File.join(root, '**', '*')).find { |path| path.end_with?('.xctest', '.dSYM') }
       raise "Unexpected development product: #{unwanted}" if unwanted

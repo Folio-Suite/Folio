@@ -12,7 +12,7 @@ class StandaloneAppCheck
   ROOT = File.expand_path('..', __dir__)
   APPS = %w[Write Research Composer].freeze
   KITS = %w[FolioKit WriteKit ResearchKit ComposerKit UndoKit TypographyKit].freeze
-  PACKAGE_PRODUCTS = %w[Defaults Collections Algorithms RealModule].freeze
+
   def self.dependencies(output)
     output.lines.map { |line| line[/^\s+(.+?) \(compatibility version /, 1] }.compact.uniq
   end
@@ -90,12 +90,19 @@ class StandaloneAppCheck
 
   def verify_binary(binary, required_runpath: nil, executable: nil)
     check(File.file?(binary), "Missing executable: #{binary}")
-    paths = self.class.runpaths(capture('otool', '-l', binary))
-    check(paths.include?(required_runpath), "#{binary}: missing #{required_runpath} runpath") if required_runpath
-    check(paths.none? { |path| path.start_with?('/') && !path.start_with?('/usr/lib/', '/System/Library/') },
-          "#{binary}: has absolute non-system runpath #{paths}")
-    self.class.dependencies(capture('otool', '-L', binary)).each do |dependency|
-      verify_dependency(dependency, binary, executable || File.join(@app, 'Contents', 'MacOS', @name), paths)
+    executable ||= File.join(@app, 'Contents', 'MacOS', @name)
+    %w[arm64 x86_64].each do |arch|
+      paths = self.class.runpaths(capture('otool', '-l', '-arch', arch, binary))
+      check(paths.include?(required_runpath), "#{binary} (#{arch}): missing #{required_runpath} runpath") if required_runpath
+      paths.each do |path|
+        next if path.start_with?('/usr/lib/', '/System/Library/')
+        check(!path.start_with?('/'), "#{binary} (#{arch}): absolute non-system runpath #{path}")
+        check(expand_path(path, binary, executable).start_with?("#{@app}/"),
+              "#{binary} (#{arch}): runpath escapes app: #{path}")
+      end
+      self.class.dependencies(capture('otool', '-L', '-arch', arch, binary)).each do |dependency|
+        verify_dependency(dependency, binary, executable, paths)
+      end
     end
   end
 
@@ -111,17 +118,8 @@ class StandaloneAppCheck
       check(Dir.exist?(module_path), "#{kit}: missing Swift module")
       check(Dir.glob("#{path}/Headers/**/*.h").empty?, "#{kit}: unexpected public headers")
     end
-    PACKAGE_PRODUCTS.each do |product|
-      matches = names.grep(/\A#{product}_.*_PackageProduct\.framework\z/)
-      check(matches.length == 1, "Expected one embedded #{product} package product")
-      path = File.join(@frameworks, matches.first)
-      verify_binary(File.join(path, 'Versions', 'A', matches.first.delete_suffix('.framework')))
-    end
     allowed = KITS.map { |kit| "#{kit}.framework" }.to_set
-    allowed.merge(names.grep(/\A(?:#{PACKAGE_PRODUCTS.join('|')})_.*_PackageProduct\.framework\z/))
-    allowed.add('libswiftCompatibilitySpan.dylib')
     check((names.to_set - allowed).empty?, "Unexpected embedded runtime: #{(names.to_set - allowed).to_a}")
-    verify_binary(File.join(@frameworks, 'libswiftCompatibilitySpan.dylib'))
   end
 
   def verify_resources
@@ -161,7 +159,7 @@ class StandaloneAppCheck
     verify_signature(@app)
     verify_signature(service)
     sandbox = @unsigned ? 'sandbox build settings' : 'sandbox entitlements'
-    puts "#{@name} standalone closure passed: six Kits, package runtimes, resources, app/XPC paths, #{sandbox}."
+    puts "#{@name} standalone closure passed: six Kits, resources, app/XPC paths, #{sandbox}."
   end
 end
 

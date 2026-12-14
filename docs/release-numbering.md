@@ -8,8 +8,7 @@ SPDX-License-Identifier: MIT
 `Config/Version.xcconfig` supplies **0.1.0 (1)** to Write, Research, Composer,
 the five Folio-owned frameworks, and all three bundled XPC services. The native
 About panels use this standard bundle metadata. Mixed Suite versions remain
-unsupported. UndoKit is the sixth framework with its own identity; its Xcode
-project defaults to **0.2.2 (4)** and does not inherit the Suite version.
+unsupported. The sixth framework, UndoKit, retains its independent release identity **1.0.0 (5)**.
 
 Builds, tests, and archives do not allocate numbers or modify tracked source.
 The former scheme pre-action and counter script have been removed. Change the
@@ -30,18 +29,13 @@ distribution work resumes. Retain historical candidate identities unchanged.
 
 ## UndoKit tag stages
 
-UndoKit's version follows its own lifecycle, independent of the Folio Suite
-version. At the development stage, Folio may pin an UndoKit tag within the
-approved **major-version range**; while UndoKit is 0.x this includes minor
-versions below 1.0.0 and may include source or API changes. At beta, select tags
-within the approved **minor-version range**. During release engineering, select and record an **exact tag**. These rules constrain which
-tag Folio may choose at each stage; they do not make the submodule float.
-
-The submodule gitlink commits one exact UndoKit commit. To change it, select a
-stage-allowed tag, check out that tag in `UndoKit/`, and commit the updated
-gitlink in Folio. A clone or update reproduces the committed gitlink even when
-new tags later appear. See [CONTRIBUTING.md](../CONTRIBUTING.md) for recursive
-checkout instructions.
+Select an approved major version in development, a minor line at beta, and
+an exact tag for release engineering. Every build uses an exact binary pin.
+When upgrading, verify the upstream release manifest and change the URL and
+checksum in [Package.swift](../Packages/UndoKit/Package.swift) together
+with the source revision, version, build, signer, code directory hash and Mac
+UUIDs in [the verifier](../scripts/undokit.rb). Recheck both layouts
+and retain the matching dSYM. See [ADR 0021](adr/0021-signed-undokit-binary.md).
 
 Close Xcode before editing project or scheme files, validate complete replacements,
 and reopen for native validation. Never save partial project or scheme state.
@@ -80,13 +74,12 @@ services, and nested framework copies. Folio-owned products use the Suite
 identity; UndoKit uses its independently recorded version and build. Missing
 bundles, unexpected identifiers, and mismatched versions fail validation.
 
-New candidates use schema 2 and include the committed UndoKit revision and its
-matching release tag when present. Recording a candidate requires an initialized,
-clean submodule at the committed gitlink, even when local Git settings hide
-submodule changes. Verification of a saved candidate uses its recorded identities
-rather than the current checkout. Historical schema-1 candidates remain readable
-without modification; their recorded Suite identity applies to UndoKit as it did
-before extraction.
+Schema 3 records the upstream tag, source revision, version, build, artifact URL,
+SHA-256, signer team, certificate fingerprint, code directory hash and Mac image
+UUIDs. SwiftPM checks the archive. The build verifies the signed artifact and
+secure timestamp before staging the Mac framework. Candidate verification matches
+bundle identities and image UUIDs, including embedded copies. Historical schema 1
+and 2 candidates continue to use their original identity rules.
 
 Test runners are excluded. See [Development CI](development-ci.md) for development
 checks and [Suite installer](installer.md) for packaging and clean-install proof.

@@ -13,7 +13,7 @@ The editor supports paragraphs, semantic emphasis and strong emphasis, explicit 
 
 `WriteDocument` is the NSDocument adapter in the application. `ManuscriptViewController` owns the storyboard-defined sidebar, selected unit, and retained unit editors. `EditorViewController` in `Core/WriteKit` owns selection, typing attributes, and the AppKit rendering of semantic text. `Work` exposes immutable text snapshots and a package read/write interface. Its private `WorkStore` implementation owns Core Data persistence. `Core/FolioKit`'s `Manuscript` holds the reading order of text Content Units. Its `TextUnit`, `TextParagraph`, and `TextRun` contain reusable Foundation-only authored text, with meaning and appearance represented separately.
 
-NSDocument operates in the Write process. A separately supervised domain persistence executable is deferred; this is not the multi-application Work Session/lifetime proof. The interface keeps Core Data and package serialization out of the editor and application UI. The first durable Manuscript operation is described in [Work history](work-history-first-operation.md).
+NSDocument operates in the Write process. A separately supervised domain persistence executable is deferred; this is not the multi-application Work Session/lifetime proof. The interface keeps Core Data and package serialization out of the editor and application UI. The first durable Manuscript operation is described in [Work history](work-history.md).
 
 ## Native storage
 
@@ -98,7 +98,7 @@ Current resource membership is encoded in the Work row and committed with the
 Manuscript and host receipt in one SQLite transaction. `Package.json` inventories
 all retained immutable files, including resources removed from current membership.
 Checkpoint restoration and Undo/Redo retain the same resource identities and
-bytes. See [Work history](work-history-first-operation.md) for acceptance,
+bytes. See [Work history](work-history.md) for acceptance,
 reference handoff, failure preservation and the pre-alpha compatibility boundary.
 Omit History stages only current resources; ordinary saves conservatively retain
 historical bytes until a separate safe cleanup operation is implemented.

@@ -5,6 +5,8 @@ SPDX-License-Identifier: MIT
 
 # First durable Work history operation
 
+Historical implementation note. See [Work history](work-history.md) for the current format, semantic edits and checkpoint browser.
+
 The first slice gave a Work one history operation: replace a settled Manuscript snapshot with another. Issue #96 extends that boundary to a coherent Manuscript and resource-membership snapshot. It covers text, presentation, Content Unit titles and order, and the current formatting warning flags because those values belong to the Manuscript snapshot. `Work` exposes `enableHistory()` and a `history` session; the Write host settles native editing, submits the resulting Manuscript through `WorkHistorySession.submit(manuscript:)`, and refreshes its views after an accepted outcome. `undo()` and `redo()` use the same host acceptance path. Native routing for existing Manuscript edits belongs to this slice; signed AppKit interaction remains a distinct acceptance check.
 
 ## Ownership and delivery

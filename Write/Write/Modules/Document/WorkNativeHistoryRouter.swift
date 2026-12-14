@@ -5,8 +5,8 @@ import Foundation
 import UndoKit
 
 // Adapted from UndoKit 0.1.0 (9e5cf63b7ba89247de8cedd9308329e74c13f82a).
-// Folio owns this routing for its rich Manuscript editor and synchronous save fences;
-// UndoKit 0.2.2 retains the underlying advanced transaction interfaces.
+// Folio owns this routing for its rich Manuscript editor and synchronous save fences.
+// UndoKit 1.0 supplies the underlying transaction interfaces.
 
 /// Why native semantic editing is available or requires host intervention.
 enum WorkNativeHistoryRoutingState: Equatable, Sendable {

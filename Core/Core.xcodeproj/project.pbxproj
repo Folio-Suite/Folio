@@ -7,27 +7,15 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
-		18DF29B95445F000918BFFA8 /* Collections in Frameworks */ = {isa = PBXBuildFile; productRef = 5C5BD5EE88C2C8C7DEE8472C /* Collections */; };
-		2341F1B3D94A4B42383CFC23 /* Collections in Frameworks */ = {isa = PBXBuildFile; productRef = 979C724CF4738B0EED6B91C9 /* Collections */; };
-		3EA71AA9A87D66792204965F /* Defaults in Frameworks */ = {isa = PBXBuildFile; productRef = CFA7504585586603772650C0 /* Defaults */; };
-		42C4121CD79002CAA1C28AAE /* Algorithms in Frameworks */ = {isa = PBXBuildFile; productRef = 19F060071CC1A8019DE2B538 /* Algorithms */; };
-		4795E3B71E7987664DECA750 /* Collections in Frameworks */ = {isa = PBXBuildFile; productRef = 11AE50FCC9674F13F4F2955C /* Collections */; };
-		4F06780053B45DDEF2F011B9 /* Defaults in Frameworks */ = {isa = PBXBuildFile; productRef = 1ADE38125927BDEDE039E719 /* Defaults */; };
-		53CE7D2750C41DF9A3A8AD46 /* Collections in Frameworks */ = {isa = PBXBuildFile; productRef = AEF1FF07E94C37C43C14BCC9 /* Collections */; };
-		62D4437438D8114EBE458D24 /* Defaults in Frameworks */ = {isa = PBXBuildFile; productRef = 6DDF8CBA03F3AE60BD237B65 /* Defaults */; };
-		9153E3B341B6FBD34A642B38 /* Algorithms in Frameworks */ = {isa = PBXBuildFile; productRef = 91FC3489D7D01F0BF0219C45 /* Algorithms */; };
 		A1641BE9306ACAE0004824F1 /* FolioKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = A1641BE0306ACAE0004824F1 /* FolioKit.framework */; };
 		A1641C04306ACB1F004824F1 /* WriteKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = A1641BFB306ACB1F004824F1 /* WriteKit.framework */; };
 		A1641C1F306ACB22004824F1 /* ResearchKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = A1641C16306ACB22004824F1 /* ResearchKit.framework */; };
 		A1641C3A306ACB26004824F1 /* ComposerKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = A1641C31306ACB26004824F1 /* ComposerKit.framework */; };
 		A1641DF3306AD71B004824F1 /* FolioKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = A1641BE0306ACAE0004824F1 /* FolioKit.framework */; };
 		A1641DF8306AD741004824F1 /* FolioKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = A1641BE0306ACAE0004824F1 /* FolioKit.framework */; };
-		A1641DFD306AD75F004824F1 /* FolioKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = A1641BE0306ACAE0004824F1 /* FolioKit.framework */; };
 		C13800000000000000000002 /* TypographyKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = C13800000000000000000001 /* TypographyKit.framework */; };
 		C15300000000000000000002 /* UndoKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = C15300000000000000000001 /* UndoKit.framework */; };
-		D3D5E082B3C0CEABE20A5E60 /* Defaults in Frameworks */ = {isa = PBXBuildFile; productRef = 9D29DA6DB8E05FB373738746 /* Defaults */; };
-		EB0B35F6E643F3604C2B5D6A /* Algorithms in Frameworks */ = {isa = PBXBuildFile; productRef = 83E6900DC3C9127A03C132A8 /* Algorithms */; };
-		F441E78308151CA4F57C0A25 /* Algorithms in Frameworks */ = {isa = PBXBuildFile; productRef = AC8E1DC32F0808B2E497571A /* Algorithms */; };
+		F010B1A00000000000000005 /* UndoKit.framework in Install shared UndoKit */ = {isa = PBXBuildFile; fileRef = C15300000000000000000001 /* UndoKit.framework */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -73,14 +61,21 @@
 			remoteGlobalIDString = A1641BDF306ACAE0004824F1;
 			remoteInfo = FolioKit;
 		};
-		A1641DFF306AD75F004824F1 /* PBXContainerItemProxy */ = {
-			isa = PBXContainerItemProxy;
-			containerPortal = A1641BAF306AC910004824F1 /* Project object */;
-			proxyType = 1;
-			remoteGlobalIDString = A1641BDF306ACAE0004824F1;
-			remoteInfo = FolioKit;
-		};
 /* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		F010B1A00000000000000006 /* Install shared UndoKit */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "$(INSTALL_PATH)";
+			dstSubfolderSpec = 0;
+			files = (
+				F010B1A00000000000000005 /* UndoKit.framework in Install shared UndoKit */,
+			);
+			name = "Install shared UndoKit";
+			runOnlyForDeploymentPostprocessing = 1;
+		};
+/* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
 		A1641BE0306ACAE0004824F1 /* FolioKit.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = FolioKit.framework; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -143,9 +138,6 @@
 		A1641BDD306ACAE0004824F1 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			files = (
-				D3D5E082B3C0CEABE20A5E60 /* Defaults in Frameworks */,
-				2341F1B3D94A4B42383CFC23 /* Collections in Frameworks */,
-				F441E78308151CA4F57C0A25 /* Algorithms in Frameworks */,
 			);
 		};
 		A1641BE5306ACAE0004824F1 /* Frameworks */ = {
@@ -158,9 +150,6 @@
 			isa = PBXFrameworksBuildPhase;
 			files = (
 				C15300000000000000000002 /* UndoKit.framework in Frameworks */,
-				4F06780053B45DDEF2F011B9 /* Defaults in Frameworks */,
-				18DF29B95445F000918BFFA8 /* Collections in Frameworks */,
-				EB0B35F6E643F3604C2B5D6A /* Algorithms in Frameworks */,
 				A1641DF3306AD71B004824F1 /* FolioKit.framework in Frameworks */,
 			);
 		};
@@ -173,9 +162,6 @@
 		A1641C13306ACB22004824F1 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			files = (
-				62D4437438D8114EBE458D24 /* Defaults in Frameworks */,
-				4795E3B71E7987664DECA750 /* Collections in Frameworks */,
-				9153E3B341B6FBD34A642B38 /* Algorithms in Frameworks */,
 				A1641DF8306AD741004824F1 /* FolioKit.framework in Frameworks */,
 			);
 		};
@@ -188,10 +174,6 @@
 		A1641C2E306ACB26004824F1 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			files = (
-				3EA71AA9A87D66792204965F /* Defaults in Frameworks */,
-				53CE7D2750C41DF9A3A8AD46 /* Collections in Frameworks */,
-				42C4121CD79002CAA1C28AAE /* Algorithms in Frameworks */,
-				A1641DFD306AD75F004824F1 /* FolioKit.framework in Frameworks */,
 				C13800000000000000000002 /* TypographyKit.framework in Frameworks */,
 			);
 		};
@@ -289,11 +271,6 @@
 				A1641BE1306ACAE0004824F1 /* FolioKit */,
 			);
 			name = FolioKit;
-			packageProductDependencies = (
-				9D29DA6DB8E05FB373738746 /* Defaults */,
-				979C724CF4738B0EED6B91C9 /* Collections */,
-				AC8E1DC32F0808B2E497571A /* Algorithms */,
-			);
 			productName = FolioKit;
 			productReference = A1641BE0306ACAE0004824F1 /* FolioKit.framework */;
 			productType = "com.apple.product-type.framework";
@@ -324,10 +301,12 @@
 			isa = PBXNativeTarget;
 			buildConfigurationList = A1641C0B306ACB1F004824F1 /* Build configuration list for PBXNativeTarget "WriteKit" */;
 			buildPhases = (
+				F010B1A00000000000000004 /* Verify and stage UndoKit */,
 				A1641BF6306ACB1F004824F1 /* Headers */,
 				A1641BF7306ACB1F004824F1 /* Sources */,
 				A1641BF8306ACB1F004824F1 /* Frameworks */,
 				A1641BF9306ACB1F004824F1 /* Resources */,
+				F010B1A00000000000000006 /* Install shared UndoKit */,
 			);
 			buildRules = (
 			);
@@ -339,11 +318,6 @@
 				A1641BFC306ACB1F004824F1 /* WriteKit */,
 			);
 			name = WriteKit;
-			packageProductDependencies = (
-				1ADE38125927BDEDE039E719 /* Defaults */,
-				5C5BD5EE88C2C8C7DEE8472C /* Collections */,
-				83E6900DC3C9127A03C132A8 /* Algorithms */,
-			);
 			productName = WriteKit;
 			productReference = A1641BFB306ACB1F004824F1 /* WriteKit.framework */;
 			productType = "com.apple.product-type.framework";
@@ -389,11 +363,6 @@
 				A1641C17306ACB22004824F1 /* ResearchKit */,
 			);
 			name = ResearchKit;
-			packageProductDependencies = (
-				6DDF8CBA03F3AE60BD237B65 /* Defaults */,
-				11AE50FCC9674F13F4F2955C /* Collections */,
-				91FC3489D7D01F0BF0219C45 /* Algorithms */,
-			);
 			productName = ResearchKit;
 			productReference = A1641C16306ACB22004824F1 /* ResearchKit.framework */;
 			productType = "com.apple.product-type.framework";
@@ -433,17 +402,11 @@
 			);
 			dependencies = (
 				CBA564345E025B3B14B161E0 /* PBXTargetDependency */,
-				A1641E00306AD75F004824F1 /* PBXTargetDependency */,
 			);
 			fileSystemSynchronizedGroups = (
 				A1641C32306ACB26004824F1 /* ComposerKit */,
 			);
 			name = ComposerKit;
-			packageProductDependencies = (
-				CFA7504585586603772650C0 /* Defaults */,
-				AEF1FF07E94C37C43C14BCC9 /* Collections */,
-				19F060071CC1A8019DE2B538 /* Algorithms */,
-			);
 			productName = ComposerKit;
 			productReference = A1641C31306ACB26004824F1 /* ComposerKit.framework */;
 			productType = "com.apple.product-type.framework";
@@ -517,6 +480,7 @@
 			mainGroup = A1641BAE306AC910004824F1;
 			minimizedProjectReferenceProxies = 1;
 			packageReferences = (
+				F010B1A00000000000000003 /* UndoKit */,
 				B598A15ECDEE307D233E9A1E /* XCRemoteSwiftPackageReference "Defaults" */,
 				594D98D8823E6E82B4496DBC /* XCRemoteSwiftPackageReference "swift-collections" */,
 				F332B06AE55E924BFEAE44F3 /* XCRemoteSwiftPackageReference "swift-algorithms" */,
@@ -581,6 +545,27 @@
 			);
 		};
 /* End PBXResourcesBuildPhase section */
+
+/* Begin PBXShellScriptBuildPhase section */
+		F010B1A00000000000000004 /* Verify and stage UndoKit */ = {
+			isa = PBXShellScriptBuildPhase;
+			buildActionMask = 2147483647;
+			files = ();
+			inputPaths = (
+				"$(FOLIO_SOURCE_PACKAGES_DIR)/artifacts/undokit/UndoKit/UndoKit.xcframework",
+				"$(SRCROOT)/../Packages/UndoKit/Package.swift",
+				"$(SRCROOT)/../scripts/undokit.rb",
+			);
+			name = "Verify and stage UndoKit";
+			outputPaths = (
+				"$(BUILT_PRODUCTS_DIR)/UndoKit.framework",
+				"$(DWARF_DSYM_FOLDER_PATH)/UndoKit.framework.dSYM",
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/bash;
+			shellScript = "exec /usr/bin/ruby \"$SCRIPT_INPUT_FILE_2\"";
+		};
+/* End PBXShellScriptBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
 		A1641BDC306ACAE0004824F1 /* Sources */ = {
@@ -676,11 +661,6 @@
 			target = A1641BDF306ACAE0004824F1 /* FolioKit */;
 			targetProxy = A1641DFA306AD741004824F1 /* PBXContainerItemProxy */;
 		};
-		A1641E00306AD75F004824F1 /* PBXTargetDependency */ = {
-			isa = PBXTargetDependency;
-			target = A1641BDF306ACAE0004824F1 /* FolioKit */;
-			targetProxy = A1641DFF306AD75F004824F1 /* PBXContainerItemProxy */;
-		};
 		BDBA3B3F17512A28C217EB7B /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
 			productRef = 81FFC82EE29C124263EC3047 /* SwiftLintBuildToolPlugin */;
@@ -738,6 +718,9 @@
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
 				ENABLE_TESTABILITY = YES;
 				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				FOLIO_PACKAGES_NO = "$(BUILD_DIR)/../../SourcePackages";
+				FOLIO_PACKAGES_YES = "$(BUILD_DIR)/../../../../../SourcePackages";
+				FOLIO_SOURCE_PACKAGES_DIR = "$(FOLIO_PACKAGES_$(DEPLOYMENT_LOCATION))";
 				GCC_C_LANGUAGE_STANDARD = gnu17;
 				GCC_DYNAMIC_NO_PIC = NO;
 				GCC_NO_COMMON_BLOCKS = YES;
@@ -808,6 +791,9 @@
 				ENABLE_NS_ASSERTIONS = NO;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
 				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				FOLIO_PACKAGES_NO = "$(BUILD_DIR)/../../SourcePackages";
+				FOLIO_PACKAGES_YES = "$(BUILD_DIR)/../../../../../SourcePackages";
+				FOLIO_SOURCE_PACKAGES_DIR = "$(FOLIO_PACKAGES_$(DEPLOYMENT_LOCATION))";
 				GCC_C_LANGUAGE_STANDARD = gnu17;
 				GCC_NO_COMMON_BLOCKS = YES;
 				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
@@ -853,7 +839,7 @@
 				PRODUCT_BUNDLE_IDENTIFIER = dev.foliosuite.FolioKit;
 				PRODUCT_NAME = "$(TARGET_NAME:c99extidentifier)";
 				SDKROOT = macosx;
-				SKIP_INSTALL = YES;
+				SKIP_INSTALL = NO;
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;
 				SUPPORTED_PLATFORMS = macosx;
 				SWIFT_DEFAULT_ACTOR_ISOLATION = nonisolated;
@@ -889,7 +875,7 @@
 				PRODUCT_BUNDLE_IDENTIFIER = dev.foliosuite.FolioKit;
 				PRODUCT_NAME = "$(TARGET_NAME:c99extidentifier)";
 				SDKROOT = macosx;
-				SKIP_INSTALL = YES;
+				SKIP_INSTALL = NO;
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;
 				SUPPORTED_PLATFORMS = macosx;
 				SWIFT_DEFAULT_ACTOR_ISOLATION = nonisolated;
@@ -967,7 +953,7 @@
 				PRODUCT_BUNDLE_IDENTIFIER = dev.foliosuite.WriteKit;
 				PRODUCT_NAME = "$(TARGET_NAME:c99extidentifier)";
 				SDKROOT = macosx;
-				SKIP_INSTALL = YES;
+				SKIP_INSTALL = NO;
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;
 				SUPPORTED_PLATFORMS = macosx;
 				SWIFT_EMIT_LOC_STRINGS = YES;
@@ -1001,7 +987,7 @@
 				PRODUCT_BUNDLE_IDENTIFIER = dev.foliosuite.WriteKit;
 				PRODUCT_NAME = "$(TARGET_NAME:c99extidentifier)";
 				SDKROOT = macosx;
-				SKIP_INSTALL = YES;
+				SKIP_INSTALL = NO;
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;
 				SUPPORTED_PLATFORMS = macosx;
 				SWIFT_EMIT_LOC_STRINGS = YES;
@@ -1073,7 +1059,7 @@
 				PRODUCT_BUNDLE_IDENTIFIER = dev.foliosuite.ResearchKit;
 				PRODUCT_NAME = "$(TARGET_NAME:c99extidentifier)";
 				SDKROOT = macosx;
-				SKIP_INSTALL = YES;
+				SKIP_INSTALL = NO;
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;
 				SUPPORTED_PLATFORMS = macosx;
 				SWIFT_EMIT_LOC_STRINGS = YES;
@@ -1107,7 +1093,7 @@
 				PRODUCT_BUNDLE_IDENTIFIER = dev.foliosuite.ResearchKit;
 				PRODUCT_NAME = "$(TARGET_NAME:c99extidentifier)";
 				SDKROOT = macosx;
-				SKIP_INSTALL = YES;
+				SKIP_INSTALL = NO;
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;
 				SUPPORTED_PLATFORMS = macosx;
 				SWIFT_EMIT_LOC_STRINGS = YES;
@@ -1179,7 +1165,7 @@
 				PRODUCT_BUNDLE_IDENTIFIER = dev.foliosuite.ComposerKit;
 				PRODUCT_NAME = "$(TARGET_NAME:c99extidentifier)";
 				SDKROOT = macosx;
-				SKIP_INSTALL = YES;
+				SKIP_INSTALL = NO;
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;
 				SUPPORTED_PLATFORMS = macosx;
 				SWIFT_EMIT_LOC_STRINGS = YES;
@@ -1213,7 +1199,7 @@
 				PRODUCT_BUNDLE_IDENTIFIER = dev.foliosuite.ComposerKit;
 				PRODUCT_NAME = "$(TARGET_NAME:c99extidentifier)";
 				SDKROOT = macosx;
-				SKIP_INSTALL = YES;
+				SKIP_INSTALL = NO;
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;
 				SUPPORTED_PLATFORMS = macosx;
 				SWIFT_EMIT_LOC_STRINGS = YES;
@@ -1372,22 +1358,14 @@
 		};
 /* End XCRemoteSwiftPackageReference section */
 
+/* Begin XCLocalSwiftPackageReference section */
+		F010B1A00000000000000003 /* UndoKit */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = ../Packages/UndoKit;
+		};
+/* End XCLocalSwiftPackageReference section */
+
 /* Begin XCSwiftPackageProductDependency section */
-		11AE50FCC9674F13F4F2955C /* Collections */ = {
-			isa = XCSwiftPackageProductDependency;
-			package = 594D98D8823E6E82B4496DBC /* XCRemoteSwiftPackageReference "swift-collections" */;
-			productName = Collections;
-		};
-		19F060071CC1A8019DE2B538 /* Algorithms */ = {
-			isa = XCSwiftPackageProductDependency;
-			package = F332B06AE55E924BFEAE44F3 /* XCRemoteSwiftPackageReference "swift-algorithms" */;
-			productName = Algorithms;
-		};
-		1ADE38125927BDEDE039E719 /* Defaults */ = {
-			isa = XCSwiftPackageProductDependency;
-			package = B598A15ECDEE307D233E9A1E /* XCRemoteSwiftPackageReference "Defaults" */;
-			productName = Defaults;
-		};
 		209AC79764A52C755E7669C8 /* SwiftLintBuildToolPlugin */ = {
 			isa = XCSwiftPackageProductDependency;
 			package = DFF20FFE697626755D5C5EAC /* XCRemoteSwiftPackageReference "SwiftLintPlugins" */;
@@ -1403,65 +1381,20 @@
 			package = DFF20FFE697626755D5C5EAC /* XCRemoteSwiftPackageReference "SwiftLintPlugins" */;
 			productName = "plugin:SwiftLintBuildToolPlugin";
 		};
-		5C5BD5EE88C2C8C7DEE8472C /* Collections */ = {
-			isa = XCSwiftPackageProductDependency;
-			package = 594D98D8823E6E82B4496DBC /* XCRemoteSwiftPackageReference "swift-collections" */;
-			productName = Collections;
-		};
-		6DDF8CBA03F3AE60BD237B65 /* Defaults */ = {
-			isa = XCSwiftPackageProductDependency;
-			package = B598A15ECDEE307D233E9A1E /* XCRemoteSwiftPackageReference "Defaults" */;
-			productName = Defaults;
-		};
 		81FFC82EE29C124263EC3047 /* SwiftLintBuildToolPlugin */ = {
 			isa = XCSwiftPackageProductDependency;
 			package = DFF20FFE697626755D5C5EAC /* XCRemoteSwiftPackageReference "SwiftLintPlugins" */;
 			productName = "plugin:SwiftLintBuildToolPlugin";
-		};
-		83E6900DC3C9127A03C132A8 /* Algorithms */ = {
-			isa = XCSwiftPackageProductDependency;
-			package = F332B06AE55E924BFEAE44F3 /* XCRemoteSwiftPackageReference "swift-algorithms" */;
-			productName = Algorithms;
-		};
-		91FC3489D7D01F0BF0219C45 /* Algorithms */ = {
-			isa = XCSwiftPackageProductDependency;
-			package = F332B06AE55E924BFEAE44F3 /* XCRemoteSwiftPackageReference "swift-algorithms" */;
-			productName = Algorithms;
-		};
-		979C724CF4738B0EED6B91C9 /* Collections */ = {
-			isa = XCSwiftPackageProductDependency;
-			package = 594D98D8823E6E82B4496DBC /* XCRemoteSwiftPackageReference "swift-collections" */;
-			productName = Collections;
-		};
-		9D29DA6DB8E05FB373738746 /* Defaults */ = {
-			isa = XCSwiftPackageProductDependency;
-			package = B598A15ECDEE307D233E9A1E /* XCRemoteSwiftPackageReference "Defaults" */;
-			productName = Defaults;
 		};
 		A6FDB74989DAA0368A4B51A3 /* SwiftLintBuildToolPlugin */ = {
 			isa = XCSwiftPackageProductDependency;
 			package = DFF20FFE697626755D5C5EAC /* XCRemoteSwiftPackageReference "SwiftLintPlugins" */;
 			productName = "plugin:SwiftLintBuildToolPlugin";
 		};
-		AC8E1DC32F0808B2E497571A /* Algorithms */ = {
-			isa = XCSwiftPackageProductDependency;
-			package = F332B06AE55E924BFEAE44F3 /* XCRemoteSwiftPackageReference "swift-algorithms" */;
-			productName = Algorithms;
-		};
-		AEF1FF07E94C37C43C14BCC9 /* Collections */ = {
-			isa = XCSwiftPackageProductDependency;
-			package = 594D98D8823E6E82B4496DBC /* XCRemoteSwiftPackageReference "swift-collections" */;
-			productName = Collections;
-		};
 		B7BE03225D9D2C8A26A80746 /* SwiftLintBuildToolPlugin */ = {
 			isa = XCSwiftPackageProductDependency;
 			package = DFF20FFE697626755D5C5EAC /* XCRemoteSwiftPackageReference "SwiftLintPlugins" */;
 			productName = "plugin:SwiftLintBuildToolPlugin";
-		};
-		CFA7504585586603772650C0 /* Defaults */ = {
-			isa = XCSwiftPackageProductDependency;
-			package = B598A15ECDEE307D233E9A1E /* XCRemoteSwiftPackageReference "Defaults" */;
-			productName = Defaults;
 		};
 		DA19E24CA971996B056E8E68 /* SwiftLintBuildToolPlugin */ = {
 			isa = XCSwiftPackageProductDependency;

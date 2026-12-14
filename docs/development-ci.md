@@ -57,9 +57,13 @@ bundle's certificate. This runs for native Xcode builds and CI's
 `build-for-testing` step, before test execution. The existing signing check then
 requires matching Team IDs, Hardened Runtime, and library validation.
 
-Unsigned repository builds skip preparation. Standalone builds also skip it:
-the app signs embedded framework copies before sealing the containing bundle,
-and the standalone wrapper signs them again after normalizing their load paths. The released UndoKit submodule retains its upstream project settings.
+Unsigned repository builds skip preparation. The standalone wrapper assembles
+each app after Xcode finishes building all six Kits. Xcode writes unassembled
+products to `Debug-standalone-inputs` or `Release-standalone-inputs`.
+The wrapper normalizes load paths, signs the copied frameworks, then signs and
+checks the app before publishing it in `Debug-standalone` or `Release-standalone`.
+Both layouts verify the upstream signature on the resolved UndoKit XCFramework
+before staging its Mac slice.
 
 ## Schemes and parallel work
 

@@ -5,6 +5,7 @@ require 'tmpdir'
 require 'fileutils'
 require 'open3'
 require 'json'
+require_relative '../undokit'
 
 class ReleaseTest < Minitest::Test
   def setup
@@ -13,15 +14,12 @@ class ReleaseTest < Minitest::Test
     FileUtils.mkdir_p(File.join(@repo, 'Config'))
     File.write(File.join(@repo, 'Config/Version.xcconfig'), "MARKETING_VERSION = 0.1.0\nCURRENT_PROJECT_VERSION = 1\n")
     system('git', 'init', '-q', @repo, exception: true)
-    @undokit_origin = File.join(@temporary, 'undokit-origin')
-    FileUtils.mkdir_p(@undokit_origin)
-    File.write(File.join(@undokit_origin, 'Project.xcconfig'), "MARKETING_VERSION = 0.1.0\nCURRENT_PROJECT_VERSION = 1\n")
-    system('git', 'init', '-q', @undokit_origin, exception: true)
-    repository_git(@undokit_origin, 'add', '.')
-    repository_git(@undokit_origin, '-c', 'user.name=Test', '-c', 'user.email=test@example.invalid', '-c', 'commit.gpgsign=false', 'commit', '-qm', 'UndoKit fixture')
-    repository_git(@undokit_origin, '-c', 'tag.gpgsign=false', 'tag', '0.1.0')
-    git('-c', 'protocol.file.allow=always', 'submodule', 'add', '-q', @undokit_origin, 'UndoKit')
-    @undokit = File.join(@repo, 'UndoKit')
+    @manifest = File.join(@repo, 'Packages/UndoKit/Package.swift')
+    FileUtils.mkdir_p(File.dirname(@manifest))
+    FileUtils.cp(File.expand_path('../../Packages/UndoKit/Package.swift', __dir__), @manifest)
+    tool = File.join(@temporary, 'dwarfdump')
+    File.write(tool, "#!/bin/sh\ncat \"$2\"\n")
+    FileUtils.chmod(0755, tool)
     git('add', '.')
     git('-c', 'user.name=Test', '-c', 'user.email=test@example.invalid', '-c', 'commit.gpgsign=false', 'commit', '-qm', 'Fixture')
     @candidate = File.join(@temporary, 'candidate')
@@ -42,7 +40,7 @@ class ReleaseTest < Minitest::Test
   end
 
   def cli(*args)
-    Open3.capture2e('ruby', File.expand_path('../release.rb', __dir__), *args, chdir: @repo)
+    Open3.capture2e({ 'PATH' => "#{@temporary}:#{ENV['PATH']}" }, 'ruby', File.expand_path('../release.rb', __dir__), *args, chdir: @repo)
   end
 
   def succeeds(*args)
@@ -51,7 +49,7 @@ class ReleaseTest < Minitest::Test
     output
   end
 
-  def make_products(suite_version: '0.1.0', suite_build: '1')
+  def make_products(suite_version: '0.1.0', suite_build: '1', binary: ['1.0.0', '5'])
     products = File.join(@temporary, 'Products')
     bundles = %w[Write.app Research.app Composer.app FolioKit.framework WriteKit.framework ResearchKit.framework ComposerKit.framework UndoKit.framework TypographyKit.framework]
     bundles += %w[Write Research Composer].map { |app| "#{app}.app/Contents/XPCServices/#{app}XPCService.xpc" }
@@ -61,8 +59,11 @@ class ReleaseTest < Minitest::Test
       name = File.basename(bundle).sub(/\.(app|framework|xpc)$/, '')
       relative = bundle.end_with?('.framework') ? 'Resources/Info.plist' : 'Contents/Info.plist'
       path = File.join(products, bundle, relative)
-      version, build = name == 'UndoKit' ? ['0.1.0', '1'] : [suite_version, suite_build]
+      version, build = name == 'UndoKit' ? binary : [suite_version, suite_build]
       FileUtils.mkdir_p(File.dirname(path))
+      if name == 'UndoKit'
+        File.write(File.join(products, bundle, name), UndoKit::UUIDS.map { |id| "UUID: #{id}\n" }.join)
+      end
       File.write(path, <<~XML)
         <?xml version="1.0" encoding="UTF-8"?>
         <plist version="1.0"><dict>
@@ -92,7 +93,7 @@ class ReleaseTest < Minitest::Test
     before = File.read(File.join(@repo, 'Config/Version.xcconfig'))
     succeeds('prepare', '--products', products, '--output', @candidate)
     candidate = JSON.parse(File.read(File.join(@candidate, 'release.json')))
-    assert_equal 2, candidate['schema']
+    assert_equal 3, candidate['schema']
     assert_equal '1', candidate['build']
     assert_equal false, candidate['dirty']
     assert_equal git('rev-parse', 'HEAD'), candidate['revision']
@@ -105,41 +106,22 @@ class ReleaseTest < Minitest::Test
   def test_prepare_records_pinned_undokit_identity
     succeeds('prepare', '--products', make_products, '--output', @candidate)
     candidate = JSON.parse(File.read(File.join(@candidate, 'release.json')))
-    assert_equal({ 'revision' => repository_git(@undokit, 'rev-parse', 'HEAD'),
-                   'version' => '0.1.0', 'build' => '1', 'tag' => '0.1.0' }, candidate['undokit'])
+    assert_equal UndoKit.identity, candidate['undokit']
   end
 
-  def test_prepare_rejects_untracked_undokit_source_even_when_submodules_are_ignored
-    git('config', 'diff.ignoreSubmodules', 'all')
-    git('config', 'submodule.UndoKit.ignore', 'all')
-    File.write(File.join(@undokit, 'Uncommitted.swift'), '// new source')
-    output, status = cli('prepare', '--products', make_products, '--output', @candidate)
-    refute status.success?, output
-    assert_includes output, 'UndoKit source is dirty'
-    refute File.exist?(@candidate)
+  def test_rejects_an_unapproved_binary_checksum
+    File.write(@manifest, File.read(@manifest).sub(UndoKit::SHA256, '0' * 64))
+    output, status = cli('verify', '--products', make_products)
+    refute status.success?
+    assert_includes output, 'Unexpected UndoKit binary pin'
   end
 
-  def test_prepare_rejects_a_different_undokit_revision_even_when_submodules_are_ignored
-    git('config', 'diff.ignoreSubmodules', 'all')
-    git('config', 'submodule.UndoKit.ignore', 'all')
-    File.write(File.join(@undokit, 'Committed.swift'), '// different revision')
-    repository_git(@undokit, 'add', '.')
-    repository_git(@undokit, '-c', 'user.name=Test', '-c', 'user.email=test@example.invalid',
-                   '-c', 'commit.gpgsign=false', 'commit', '-qm', 'Different dependency')
-    output, status = cli('prepare', '--products', make_products, '--output', @candidate)
-    refute status.success?, output
-    assert_includes output, 'UndoKit revision does not match the committed submodule pin'
-    refute File.exist?(@candidate)
-  end
-
-  def test_prepare_and_build_require_an_initialized_undokit_submodule
-    git('submodule', 'deinit', '-f', 'UndoKit')
-    [%w[prepare --output], %w[build --candidate]].each do |command, option|
-      output, status = cli(command, option, @candidate, '--products', make_products)
-      refute status.success?, output
-      assert_includes output, 'UndoKit submodule is not initialized'
-      refute File.exist?(@candidate)
-    end
+  def test_verifier_checks_the_actual_runtime
+    products = make_products
+    File.write(File.join(products, 'UndoKit.framework/UndoKit'), 'different binary')
+    output, status = cli('verify', '--products', products)
+    refute status.success?
+    assert_includes output, 'Unexpected UndoKit runtime'
   end
 
   def test_verifier_accepts_undokit_version_independent_of_the_suite
@@ -151,7 +133,7 @@ class ReleaseTest < Minitest::Test
   end
 
   def test_historical_schema_one_without_undokit_metadata_remains_readable
-    products = make_products
+    products = make_products(binary: ['0.1.0', '1'])
     FileUtils.mkdir_p(@candidate)
     path = File.join(@candidate, 'release.json')
     historical = { 'schema' => 1, 'revision' => git('rev-parse', 'HEAD'), 'dirty' => false,
@@ -198,7 +180,7 @@ class ReleaseTest < Minitest::Test
         'commit', '-qm', 'Suite version')
     products = make_products(suite_version: '0.2.0', suite_build: '7')
     succeeds('prepare', '--products', products, '--output', @candidate)
-    git('submodule', 'deinit', '-f', 'UndoKit')
+    FileUtils.rm(@manifest)
     File.write(File.join(@repo, 'Config/Version.xcconfig'), "MARKETING_VERSION = 0.9.0\nCURRENT_PROJECT_VERSION = 99\n")
     succeeds('verify', '--products', products, '--candidate', @candidate)
   end
@@ -211,23 +193,13 @@ class ReleaseTest < Minitest::Test
     bundles.each do |bundle|
       path = File.join(products, bundle, 'Resources/Info.plist')
       original = File.read(path)
-      File.write(path, original.sub('<string>0.1.0</string>', '<string>0.2.0</string>'))
+      File.write(path, original.sub('<string>1.0.0</string>', '<string>0.2.0</string>'))
       output, status = cli('verify', '--products', products)
       refute status.success?, output
       assert_includes output, bundle
-      assert_includes output, 'expected 0.1.0 (1)'
+      assert_includes output, 'expected 1.0.0 (5)'
       File.write(path, original)
     end
-  end
-
-  def test_build_rejects_modified_undokit_source_even_when_submodules_are_ignored
-    git('config', 'diff.ignoreSubmodules', 'all')
-    git('config', 'submodule.UndoKit.ignore', 'all')
-    File.write(File.join(@undokit, 'Project.xcconfig'), "MARKETING_VERSION = 0.2.0\nCURRENT_PROJECT_VERSION = 3\n")
-    output, status = cli('build', '--candidate', @candidate)
-    refute status.success?, output
-    assert_includes output, 'UndoKit source is dirty'
-    refute File.exist?(@candidate)
   end
 
   def test_prepare_rejects_uncommitted_version_changes

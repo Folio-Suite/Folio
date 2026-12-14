@@ -29,7 +29,7 @@ The accepted Swift migration remains finite: it does not include a complete cata
 
 Create a project for helper apps only if a concrete need arises. A possible Folio utility, persistent Project management, and `.foliobundle` remain deferred. Write, Research and Composer remain the professional workspaces.
 
-The 2026-09-27 plan deferred external framework distribution and release artifacts until after a working Folio Suite 1.0. [ADR 0019](../adr/0019-undokit-package-boundary.md) supersedes that deferral for Swift framework and Swift Package use from the separate UndoKit repository. Objective-C interfaces and XCFramework distribution remain deferred. These boundaries do not relax ordinary Suite signing, packaging, installed-framework or runtime verification.
+The 2026-09-27 plan deferred external framework distribution and release artifacts until after a working Folio Suite 1.0. [ADR 0019](../adr/0019-undokit-package-boundary.md) supersedes that deferral for Swift framework and Swift Package use from the separate UndoKit repository. Folio now consumes the signed XCFramework under [ADR 0021](../adr/0021-signed-undokit-binary.md). These boundaries do not relax ordinary Suite signing, packaging, installed-framework or runtime verification.
 
 ## Framework responsibility allocation
 
@@ -40,9 +40,9 @@ The 2026-09-27 plan deferred external framework distribution and release artifac
 | ResearchKit | Source Libraries, record behavior and research presentation | Preserve the shell during migration; add catalog, reconciliation, capture, and presentation modules with their workflows |
 | ComposerKit | Arrangements/ Editions, Publication Plans, production definitions, page/Stream orchestration, domain diagnostics | Publication inputs, TypographyKit adaptation, orchestration, eventual Rendition adapters |
 | TypographyKit | Neutral text shaping, measurement, break realization and eventual optimization, source mappings, typographic geometry | Mapping, font resolution/shaping, discretionaries, paragraph search, geometry/drawing; math and specialized language support later |
-| UndoKit | Generic durable history structure, ordering, branches/checkpoints as selected capabilities, native Undo integration, and history-storage safeguards | Independently versioned native Xcode framework project at the `UndoKit/` submodule; the same source repository also provides a Swift Package product, with no Folio model dependency |
+| UndoKit | Generic durable history, ordering, checkpoints, Undo and storage safeguards | Independently released signed binary through SwiftPM |
 
-The first four rows correspond to separate targets in `Core/Core.xcodeproj`, each with its own source and unit-test directory. TypographyKit remains a standalone Folio framework; UndoKit's independent repository is pinned as a submodule while its Xcode project remains part of the native workspace, as recorded by [ADR 0019](../adr/0019-undokit-package-boundary.md). Internal modules are not required by this target split. Keep public interfaces small and test through them.
+The first four rows correspond to separate targets in the Core project, each with its own source and unit-test directory. TypographyKit is a standalone Folio framework. [ADR 0021](../adr/0021-signed-undokit-binary.md) defines UndoKit's packaging.
 
 TypographyKit depends on Foundation, Core Text, and Core Graphics, without FolioKit or domain-Kit dependencies. ComposerKit adapts Folio meaning to its inputs. Document ownership stays with the document-domain Kit even when another Kit supplies an editor. Cross-domain presentation integration must preserve this separation without circular framework dependencies; choose the concrete adapter where the first real workflow needs it.
 
@@ -50,11 +50,11 @@ TypographyKit depends on Foundation, Core Text, and Core Graphics, without Folio
 
 This section records the accepted 2026-09-27 incorporation plan. Its source
 ownership and release deferral were superseded by [ADR 0019](../adr/0019-undokit-package-boundary.md),
-which governs UndoKit's current submodule and independent-project boundary.
+followed by [ADR 0021](../adr/0021-signed-undokit-binary.md) for binary distribution.
 
 UndoKit is developed in Folio as a Swift framework serving Folio first and KitchenMemory second. Keep its generic capability/storage boundary independent of FolioKit, domain Kits and TypographyKit. Host applications own semantics, validation, no-op filtering, compensation, authoritative accepted outcomes, recovery evidence and recording/retention policy. Folio maps one Document to one host-defined History Scope; other consumers retain their own scopes and bounded policies.
 
-The [preservation record](../../UndoKit/UPSTREAM.md) and [design inventory](../../UndoKit/docs/imported-design/README.md) retain source, complete Git history, research, issue bodies/comments/events and original native relationships. Open recovery, branching, payload, native-routing, store and acceptance work continues in the [Folio backlog](accepted-backlog.md). The original Objective-C/XCFramework requirements are preserved as historical research; the current independent-project and package availability decision is recorded in ADR 0019.
+The [preservation record](https://github.com/Folio-Suite/UndoKit/blob/1.0.0/UPSTREAM.md) and [design inventory](https://github.com/Folio-Suite/UndoKit/blob/1.0.0/docs/imported-design/README.md) retain source, complete Git history, research, issue bodies/comments/events and original native relationships. Open recovery, branching, payload, native-routing, store and acceptance work continues in the [Folio backlog](accepted-backlog.md). The original Objective-C/XCFramework requirements are preserved as historical research; the current packaging decision is recorded in ADR 0021.
 
 The imported framework remains a scaffold. Standalone builds and isolated imports establish build independence, not a working history engine. Preserve current native Undo during migration. Production recovery implementation gates durable history, shared-host recovery, archival history reconstruction and non-cascading Source sync.
 

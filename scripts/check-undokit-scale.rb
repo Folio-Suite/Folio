@@ -2,7 +2,9 @@
 # SPDX-FileCopyrightText: 2026 the Folio Project
 # SPDX-License-Identifier: MIT
 
-# UndoKit owns its guarded production-scale runner.
-runner = File.expand_path('../UndoKit/scripts/check-undokit-scale.rb', __dir__)
-abort 'Initialize UndoKit with git submodule update --init --recursive' unless File.file?(runner)
+# The upstream runner inspects its own sources. Ordinary Folio builds need only the binary.
+source = ENV['UNDOKIT_SOURCE']
+abort 'Set UNDOKIT_SOURCE to an independent UndoKit source checkout for this probe.' if source.to_s.empty?
+runner = File.expand_path('scripts/check-undokit-scale.rb', source)
+abort 'Expected the UndoKit scale runner' unless File.file?(runner) && !File.identical?(runner, __FILE__)
 exec RbConfig.ruby, runner, *ARGV
