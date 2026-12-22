@@ -12,7 +12,7 @@ import UndoKit
   let adapter: WorkHistoryAdapter
   let session: HistorySession
 
-  init(_ history: WorkHistorySession) async throws {
+  init(_ history: WorkHistorySession, validatingGeneration: UUID? = nil) async throws {
     let adapter = WorkHistoryAdapter(session: history)
     self.adapter = adapter
     operation = try adapter.operation()
@@ -20,10 +20,10 @@ import UndoKit
       historyURL: history.historyStore, scope: history.registration.scope,
       workingIdentity: history.registration.workingIdentity, mode: history.openMode)
     let operations = [operation.erased]
-    if let generation = history.recoveryCopy?.record.generation, history.openMode == .existing {
+    if let generation = validatingGeneration ?? history.recoveryCopy?.record.generation {
       let registration = history.registration
       let url = history.hostStore
-      session = await sessions.open(documentURL: url, mode: .existing, lease: adapter) {
+      session = await sessions.open(documentURL: url, mode: history.openMode, lease: adapter) {
         HistorySessionSetup(configuration: configuration, operations: operations, acceptedTokens: { current in
           guard generation == current else { throw WorkHistoryError.invalidPackage }
           return try WorkStore.acceptedTokens(at: url, registration: registration, generation: current)

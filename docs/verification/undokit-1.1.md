@@ -132,3 +132,31 @@ and the three standalone apps. Intel runtime behavior remains untested.
 These tests cover process interruption at the specified boundaries. They do
 not simulate power loss, a torn SQLite write, unsubmitted typing or live
 input-method composition.
+
+## Asynchronous version restoration
+
+Local [#125](https://github.com/Folio-Suite/Folio/issues/125) checks used
+macOS 27.2.1 (26B131), Xcode 27.3 (27C47) and the signed arm64 Folio test
+products. Run `WriteKitTests/WorkDocumentVersionTests` and
+`WriteTests/WriteVersionTests` in the Folio test plan for focused coverage.
+
+- Five WriteKit tests covered independent source validation, missing receipts,
+  damaged resources, changed files, a stale destination, a different Work,
+  task cancellation and packages saved without History. Restoring an
+  identical state added no Undo step. A different state advanced the revision
+  exactly once. The origin survived saving and reopening. Both resource
+  snapshots remained exportable after the source package was removed.
+- Three hosted Write tests exercised two editors, programmatically marked
+  text, cancellation, an intervening edit during confirmation, native Undo
+  and Redo, failed Save As and a successful retry. Closing the private writer
+  after a failed save and recovering it through the discovery store preserved
+  the restoration and its inverse. The original database stayed byte-identical.
+- All 124 non-UI tests passed, including these eight. The four recovery restart
+  cases, signing checks, Core DocC, localization and 44 Ruby tests also passed.
+  `bash scripts/check-build.sh --analyze` passed for the unsigned universal
+  Suite, public Kit interfaces and all three standalone apps.
+
+The tests supplied local package URLs to the async document operation.
+They did not select a revision in the system Versions browser, invoke the
+Revert menu, simulate a live input method or run on Intel. The system callback
+and interactive checks remain open under #125.

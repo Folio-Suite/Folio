@@ -138,12 +138,16 @@ extension WriteDocument {
         autosaveIdleTask = nil
         let closeInvocation = nativeHistory?.beginExternalOperation()
         let pending = submissionTail
+        let restoration = versionSubmission
         Task { @MainActor [self] in
             do {
                 _ = await initialHistoryOpen?.result
                 if let pending { await pending.value }
+                if let restoration { _ = await restoration.result }
                 // AppKit has already resolved its save/discard/cancel decision here.
-                try await history.close(discardingUnsavedChanges: !documentSaveInProgress && submissionError == nil)
+                // A restoration that was still pending at Close may have accepted new content.
+                let resolved = restoration == nil && !documentSaveInProgress && submissionError == nil
+                try await history.close(discardingUnsavedChanges: resolved)
                 finishClose()
             } catch {
                 closeInProgress = false
