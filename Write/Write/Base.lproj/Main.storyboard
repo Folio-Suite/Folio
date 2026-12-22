@@ -82,6 +82,12 @@
                                                 </items>
                                             </menu>
                                         </menuItem>
+                                        <menuItem title="Recover Interrupted Works…" id="menuitem-file-recover" userLabel="File &gt; Recover Interrupted Works…">
+                                            <modifierMask key="keyEquivalentModifierMask"/>
+                                            <connections>
+                                                <action selector="recoverInterruptedWorks:" target="Voe-Tx-rLC" id="wrK-Re-cov"/>
+                                            </connections>
+                                        </menuItem>
                                         <menuItem isSeparatorItem="YES" id="m54-Is-iLE"/>
                                         <menuItem title="Close" keyEquivalent="w" id="menuitem-file-close" userLabel="File &gt; Close">
                                             <connections>

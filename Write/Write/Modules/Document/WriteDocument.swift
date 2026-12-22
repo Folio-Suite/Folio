@@ -35,6 +35,7 @@ import WriteKit
     var autosaveGeneration = 0
     var omittingHistoryForCurrentSave = false
     var documentSaveInProgress = false
+    var recoveryStore = WriteRecovery.shared.store
     var historyErrorHandler: ((Error) -> Void)?
 
     func reportHistoryError(_ error: Error) {
@@ -69,7 +70,9 @@ import WriteKit
     // addWindowController makes AppKit aware of the document/window relationship.
     override func makeWindowControllers() {
         let history: WorkHistorySession
-        do { history = try work.enableHistory() } catch { presentError(error); return }
+        do {
+            history = try recoveryStore.track(work, named: fileURL?.lastPathComponent)
+        } catch { reportHistoryError(error); return }
         let router = nativeHistory ?? WorkNativeHistoryRouter()
         if nativeHistory == nil {
             nativeHistory = router
@@ -316,7 +319,7 @@ extension WriteDocument {
         _ operation: (WorkHistorySession) async throws -> Result
     ) async throws -> Result {
         guard !documentSaveInProgress, !closeInProgress else { throw WorkHistoryError.busy }
-        let history = try work.enableHistory()
+        let history = try recoveryStore.track(work, named: fileURL?.lastPathComponent)
         if countedManuscript == nil { countedManuscript = history.committedManuscript }
         if countedResources == nil { countedResources = work.resources }
         try await flushHistory()
@@ -376,8 +379,9 @@ extension WriteDocument {
     // Reading supplies a replacement Work through this single host boundary. Once
     // a live history session exists, replacement is refused rather than mixing its
     // native undo registrations with a different Work.
-    func adopt(_ opened: Work) throws {
+    func adopt(_ opened: Work, named name: String? = nil) throws {
         guard work.history == nil else { throw WorkHistoryError.busy }
+        if opened.history != nil { try recoveryStore.track(opened, named: name) }
         nativeHistory?.undoManager.removeAllActions()
         nativeHistory = nil
         submittedManuscript = nil

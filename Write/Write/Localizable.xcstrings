@@ -1,6 +1,174 @@
 {
   "sourceLanguage": "en",
   "strings": {
+    "recovery.ask-discard": {
+      "extractionState": "manual",
+      "comment": "Ask before discarding a private copy.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Discard…"
+          }
+        }
+      }
+    },
+    "recovery.cancel": {
+      "extractionState": "manual",
+      "comment": "Cancel recovery discard.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cancel"
+          }
+        }
+      }
+    },
+    "recovery.confirm": {
+      "extractionState": "manual",
+      "comment": "Confirmation of irreversible discard.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Permanently discard this recovery copy?"
+          }
+        }
+      }
+    },
+    "recovery.details": {
+      "extractionState": "manual",
+      "comment": "Interrupted document name, date and short copy identifier.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ • Unsaved changes since %2$@ • Copy %3$@"
+          }
+        }
+      }
+    },
+    "recovery.discard": {
+      "extractionState": "manual",
+      "comment": "Permanently discard interrupted work.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Discard Copy"
+          }
+        }
+      }
+    },
+    "recovery.empty": {
+      "extractionState": "manual",
+      "comment": "Manual recovery found no inactive copies.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No interrupted Works were found."
+          }
+        }
+      }
+    },
+    "recovery.explanation": {
+      "extractionState": "manual",
+      "comment": "Explain how recovery affects the saved Work and how to retry.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recover opens a new document. To try later, use File > Recover Interrupted Works."
+          }
+        }
+      }
+    },
+    "recovery.failed": {
+      "extractionState": "manual",
+      "comment": "Recovery failed before opening an editor.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Write couldn’t recover this Work."
+          }
+        }
+      }
+    },
+    "recovery.later": {
+      "extractionState": "manual",
+      "comment": "Keep an interrupted copy for later.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Later"
+          }
+        }
+      }
+    },
+    "recovery.loss": {
+      "extractionState": "manual",
+      "comment": "Consequences of discarding interrupted work.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unsaved changes, resources and history in this copy will be lost. This can’t be undone."
+          }
+        }
+      }
+    },
+    "recovery.open": {
+      "extractionState": "manual",
+      "comment": "Recover to a new document.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recover"
+          }
+        }
+      }
+    },
+    "recovery.retry": {
+      "extractionState": "manual",
+      "comment": "Explain that recovery failure leaves the author's data alone and how to retry.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Write didn’t discard this copy or change the original. Try File > Recover Interrupted Works again."
+          }
+        }
+      }
+    },
+    "recovery.title": {
+      "extractionState": "manual",
+      "comment": "Offer an interrupted Work on launch.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recover this Work?"
+          }
+        }
+      }
+    },
+    "recovery.untitled": {
+      "extractionState": "manual",
+      "comment": "Name for an interrupted document that has never been saved.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Untitled Work"
+          }
+        }
+      }
+    },
     "write.history.omission-published": {
       "extractionState": "manual",
       "comment": "History omission published, but live generation reset or receipt cleanup failed.",

@@ -86,6 +86,12 @@ No test lists or per-target build settings are reproduced in YAML. Full Suite
 local testing remains available through the Folio scheme and `Folio.xctestplan`.
 The generated launch-test variants are retained.
 
+For **Write** and local **Folio** runs, `scripts/ci.rb` also runs
+`scripts/check-work-recovery.sh` against the signed Debug products and saves
+`recovery.log`. This probe terminates its own disposable child processes at
+the host save and History boundaries. It runs outside the UI test runner so
+a simulated crash cannot interrupt unrelated tests.
+
 Branch protection requires the final **Suite** job. It checks that selection and
 repository checks succeeded, then requires every signed test job for full mode,
 a source evidence run for reuse mode, or draft-only checks for fast mode. Unknown

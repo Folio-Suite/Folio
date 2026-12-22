@@ -4837,6 +4837,18 @@
         }
       }
     },
+    "menuitem-file-recover.title": {
+      "extractionState": "manual",
+      "comment": "Main Menu > File > File > Recover Interrupted Works… — menuItem title: \"Recover Interrupted Works…\" in Main. Keep Folio domain terms consistent with the glossary.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recover Interrupted Works…"
+          }
+        }
+      }
+    },
     "menuitem-file-revert-to-saved.title": {
       "comment": "Main Menu > File > File > Revert to Saved — menuItem title: \"Revert to Saved\" in Main. Keep Folio domain terms consistent with the glossary.",
       "extractionState": "manual",

@@ -56,7 +56,7 @@ extension WriteDocument {
         // Keep package resources on disk while opening; Work verifies the closed
         // package and retains only its supported authored snapshot and resources.
         try MainActor.assumeIsolated {
-            try adopt(Work(contentsOf: url))
+            try adopt(Work(contentsOf: url), named: url.lastPathComponent)
         }
     }
 
