@@ -167,7 +167,6 @@ func acceptAndTraverse(work: Work, editedManuscript: Manuscript) async throws {
     let history = try work.enableHistory()
     try await history.reconcile()
     try await history.submit(manuscript: editedManuscript)
-    // Settle all native editing and await submissions before native Save.
     if history.canUndo { try await history.undo() }
     if history.canRedo { try await history.redo() }
 }
@@ -177,7 +176,10 @@ func acceptAndTraverse(work: Work, editedManuscript: Manuscript) async throws {
 concurrent independent submissions cannot infer each other's intended prior state.
 The Work's public Manuscript may contain provisional native input. The session's
 ``WorkHistorySession/committedManuscript`` identifies authoritative accepted state.
-Saving refuses pending, suspended, or unsettled work. After reopening, await
+Before native Save, settle each editor, await outstanding submissions and call
+``WorkHistorySession/settleEditing()``. Synchronous staging requires an idle
+session and a matching live Work. Discard any partial staging directory after
+a failed capture. After reopening, await
 ``WorkHistorySession/reconcile()`` before enabling native history commands.
 Attachment does not replay edits or mark the document changed.
 

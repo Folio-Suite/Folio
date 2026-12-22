@@ -3,6 +3,11 @@
 
 import XCTest
 
+private extension XCUIElement {
+    // Text and checkbox accessibility values have different concrete types.
+    var comparableValue: AnyHashable? { value as? AnyHashable }
+}
+
 @MainActor final class WriteUITests: XCTestCase {
     override func setUp() {
         super.setUp()
@@ -14,6 +19,14 @@ import XCTest
         app.launch()
         app.typeKey("n", modifierFlags: .command)
         return app
+    }
+
+    // AppKit can be idle while Write awaits the history transaction.
+    // Wait for its visible result before sending the next shortcut.
+    private func assertHistoryValue(_ element: XCUIElement, equals expected: AnyHashable,
+                                    file: StaticString = #filePath, line: UInt = #line) {
+        XCTAssertTrue(element.wait(for: \.comparableValue, toEqual: expected, timeout: 5),
+                      "Expected \(expected), found \(String(describing: element.value))", file: file, line: line)
     }
 
     private func attach(_ name: String, from app: XCUIApplication) {
@@ -113,7 +126,7 @@ import XCTest
         XCTAssertTrue(marker.waitForExistence(timeout: 3))
         XCTAssertEqual(text.value as? String, "Keep these words")
         app.typeKey("z", modifierFlags: [.command, .shift])
-        XCTAssertFalse(marker.exists)
+        XCTAssertTrue(marker.waitForNonExistence(timeout: 3))
         app.typeKey("z", modifierFlags: .command)
         XCTAssertTrue(marker.waitForExistence(timeout: 3))
         marker.click()
@@ -122,14 +135,14 @@ import XCTest
         app.typeKey("z", modifierFlags: .command)
         XCTAssertTrue(marker.waitForExistence(timeout: 3))
         app.typeKey("z", modifierFlags: [.command, .shift])
-        XCTAssertFalse(marker.exists)
+        XCTAssertTrue(marker.waitForNonExistence(timeout: 3))
         XCTAssertEqual(text.value as? String, "Keep these words")
         text.click()
         text.typeKey("a", modifierFlags: .command)
         text.typeKey(XCUIKeyboardKey.delete, modifierFlags: [])
     }
 
-    func testNativeUndoRedoRestoresTypingDeletionAndSemanticControls() {
+    func testNativeUndoRedoRestoresTypingDeletionAndSemanticControls() throws {
         let app = launchDocument()
         defer { app.terminate() }
         let text = app.textViews["manuscriptText"].firstMatch
@@ -137,25 +150,25 @@ import XCTest
         text.click()
         text.typeText("Undo these words")
         app.typeKey("z", modifierFlags: .command)
-        XCTAssertEqual(text.value as? String, "")
+        assertHistoryValue(text, equals: "")
         app.typeKey("z", modifierFlags: [.command, .shift])
-        XCTAssertEqual(text.value as? String, "Undo these words")
+        assertHistoryValue(text, equals: "Undo these words")
         text.typeKey("a", modifierFlags: .command)
         let emphasis = app.checkBoxes["Emphasis"].firstMatch
-        let off = String(describing: emphasis.value)
+        let off = try XCTUnwrap(emphasis.comparableValue)
         emphasis.click()
-        let enabledValue = String(describing: emphasis.value)
+        let enabledValue = try XCTUnwrap(emphasis.comparableValue)
         XCTAssertNotEqual(enabledValue, off)
         app.typeKey("z", modifierFlags: .command)
-        XCTAssertEqual(String(describing: emphasis.value), off)
+        assertHistoryValue(emphasis, equals: off)
         app.typeKey("z", modifierFlags: [.command, .shift])
-        XCTAssertEqual(String(describing: emphasis.value), enabledValue)
+        assertHistoryValue(emphasis, equals: enabledValue)
         text.typeKey(XCUIKeyboardKey.delete, modifierFlags: [])
         XCTAssertEqual(text.value as? String, "")
         app.typeKey("z", modifierFlags: .command)
-        XCTAssertEqual(text.value as? String, "Undo these words")
+        assertHistoryValue(text, equals: "Undo these words")
         app.typeKey("z", modifierFlags: [.command, .shift])
-        XCTAssertEqual(text.value as? String, "")
+        assertHistoryValue(text, equals: "")
     }
 
     func testManuscriptSidebarAddsRenamesSwitchesAndReordersUnits() {
@@ -177,10 +190,10 @@ import XCTest
         table.tableRows.element(boundBy: 0).click()
         XCTAssertEqual(text.value as? String, "First unit words")
         app.typeKey("z", modifierFlags: .command)
-        XCTAssertEqual(text.value as? String, "")
-        XCTAssertEqual(title.value as? String, "Second Unit")
+        assertHistoryValue(text, equals: "")
+        assertHistoryValue(title, equals: "Second Unit")
         app.typeKey("z", modifierFlags: [.command, .shift])
-        XCTAssertEqual(text.value as? String, "Second unit words")
+        assertHistoryValue(text, equals: "Second unit words")
         app.buttons["Move Content Unit Up"].firstMatch.click()
         XCTAssertFalse(app.buttons["Move Content Unit Up"].firstMatch.isEnabled)
         XCTAssertEqual(text.value as? String, "Second unit words")

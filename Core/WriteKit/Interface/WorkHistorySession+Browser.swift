@@ -9,20 +9,20 @@ extension WorkHistorySession {
   /// Read a bounded page from this Work. Use the returned cursor for the next page.
   /// Throws if the session is closed, the limit is invalid or history cannot be read.
   public func checkpointPage(after cursor: Int64? = nil, limit: Int = 50) throws -> DocumentHistoryPage {
-    guard !closed, let engine, (1...100).contains(limit) else { throw WorkHistoryError.busy }
-    let entries = try engine.checkpoints(after: cursor, limit: limit)
+    guard !closed, let advanced, (1...100).contains(limit) else { throw WorkHistoryError.busy }
+    let entries = try advanced.checkpoints(after: cursor, limit: limit)
     return DocumentHistoryPage(versions: entries.map {
       .init(id: $0.id, name: $0.name ?? "", recordedAt: $0.recordedAt)
     }, nextCursor: entries.count == limit ? entries.last?.sequence : nil)
   }
 
   func version(_ checkpointID: UUID?) throws -> WorkVersion {
-    guard canSave, let engine, let work else { throw WorkHistoryError.busy }
+    guard canSave, let advanced, let work else { throw WorkHistoryError.busy }
     guard let checkpointID else {
       return WorkVersion(checkpoint: nil, sequence: .max,
-                         group: try engine.readIdentity().latestGroupID, state: committedState)
+                         group: try advanced.readIdentity().latestGroupID, state: committedState)
     }
-    guard let checkpoint = try engine.checkpoint(id: checkpointID) else { throw WorkHistoryError.invalidPackage }
+    guard let checkpoint = try advanced.checkpoint(id: checkpointID) else { throw WorkHistoryError.invalidPackage }
     let snapshot = try WorkHistoryAdapter.snapshot(checkpoint.state)
     let state = try snapshot.state()
     guard state.manuscript.identifier == committed.identifier else { throw WorkHistoryError.invalidPackage }
@@ -41,7 +41,7 @@ extension WorkHistorySession {
 
   func restore(_ preview: WorkPreview) async throws {
     guard canSave, revision == preview.revision, availability.generation == preview.generation,
-      let engine, try engine.checkpoint(id: preview.origin) != nil else { throw WorkHistoryError.busy }
+      let advanced, try advanced.checkpoint(id: preview.origin) != nil else { throw WorkHistoryError.busy }
     try await submit(state: preview.result, origin: preview.origin, preview: preview)
   }
 
@@ -53,21 +53,22 @@ extension WorkHistorySession {
     let reversed = left.sequence > right.sequence
     let (source, destination) = reversed ? (right, left) : (left, right)
     if source.group == destination.group && source.state == destination.state { return ParagraphTrace() }
-    guard let engine, let checkpoint = source.checkpoint, let group = destination.group else {
+    guard let writer, let checkpoint = source.checkpoint, let group = destination.group else {
       throw WorkHistoryError.invalidPackage
     }
-    let plan = try engine.beginRecoveryPlan(from: .checkpoint(checkpoint), to: .group(group), using: .acceptedEffects)
-    defer { engine.releaseRecoveryPlan(plan) }
+    let advanced = writer.session.advanced
+    let plan = try advanced.beginRecoveryPlan(from: .checkpoint(checkpoint), to: .group(group), using: .acceptedEffects)
+    defer { advanced.releaseRecoveryPlan(plan) }
     var trace = ParagraphTrace()
     var copy = source.state
     var cursor: Int64?
     repeat {
-      let page = try engine.recoveryPage(plan, after: cursor, limit: 32)
+      let page = try advanced.recoveryPage(plan, after: cursor, limit: 32)
       for step in page.steps {
         for offset in 0..<step.memberCount {
           let ordinal = plan.direction == .forward ? offset : step.memberCount - offset - 1
-          let material = try engine.recoveryMaterial(plan, groupID: step.groupID, ordinal: ordinal)
-          let change = try WorkHistoryAdapter.decodeChange(material.payload)
+          let change = try writer.adapter.recoveryEffect(
+            plan, groupID: step.groupID, ordinal: ordinal, from: advanced).effect
           copy = try change.applying(to: copy)
           for edit in change.edits { trace.accept(edit) }
         }

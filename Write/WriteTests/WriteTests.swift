@@ -246,6 +246,9 @@ extension WriteTests {
         let originalStoreBytes = try Data(contentsOf: originalURL.appendingPathComponent("Work.sqlite"))
 
         let document = try WriteDocument(contentsOf: originalURL, ofType: workDocumentType)
+        document.historyErrorHandler = { error in
+            XCTFail("Unexpected document history error: \(error)")
+        }
         defer { document.close() }
         let resourceIdentifier = try await document.importResource(from: resourceURL)
         try await insert("First text.", in: document)

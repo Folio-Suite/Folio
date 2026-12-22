@@ -30,8 +30,17 @@ settle before the history menu opens and before the host admits restoration.
 
 FolioKit supplies shared document selection and paging. WriteKit owns the
 comparison, restoration, Core Data records, resource dependencies and receipts.
-All windows on a Work use one WorkHistorySession and one UndoKit HistoryEngine.
+All windows on a Work share one `WorkHistorySession`. Its
+[writer](../../Core/WriteKit/Modules/WorkAdapter/WorkHistoryWriter.swift)
+opens one UndoKit `HistorySession` for the private working copy. Concurrent
+callers await the same opening task. Commands reacquire a handle for the
+current generation, including after an explicit history reset.
+
 Write owns native command routing, editing barriers and document saves.
+The first window starts reconciliation. Save and Close await that task
+when it is still running. Further windows attach to the document’s router.
+Starting an independent reconciliation during settlement would fail
+admission even when the Work has no unresolved receipt.
 
 The editor settles an immutable Manuscript. WriteKit derives reversible edits
 for title, ordering, warning dismissal, rich text, paragraph structure, Content
@@ -41,16 +50,28 @@ include the affected paragraphs or units. Whole snapshots are reserved for
 checkpoints and explicit baselines. Large edits remain subject to UndoKit limits.
 
 The host checks the delivery token and validates the group against the accepted
-revision and affected values. It measures encoded Undo and Redo totals separately
-before committing. The private host store saves affected records, the new revision
-and a receipt together. A retry reads that receipt. An uncertain save stays
-unresolved. Synchronous document staging requires a settled host and idle engine.
+revision and affected values. Its main-actor handler passes the ordered effects
+to `prepareEffects` so UndoKit checks the actual encoded Undo and Redo groups
+and resource references before any semantic write. WriteKit saves the affected
+records, new revision and token-bound receipt in one Core Data transaction,
+then returns the prepared outcome. A retry reads that receipt. An uncertain
+save stays unresolved. Receipt lookup preserves newer provisional input.
+
+Before native Save, Write checks every window for marked text, settles the
+editors and waits for queued edits and the shared session to settle. It
+rechecks input when AppKit requests bytes. During ordinary package staging,
+`withSynchronousCoordinatedCopy` protects the host snapshot, receipts,
+resources, manifest and registration while the callback prepares them.
+UndoKit writes the closed History store last. A failed attempt cannot be
+published. Retry in a fresh empty directory. Explicit history omission keeps
+its separate publication fence.
 The package requires `durable-history-v2` and registration version 2. Earlier
 history formats are refused in place. There is no legacy migration.
 
 Both selected checkpoints are decoded independently. For lineage, the browser
 follows a temporary recovery plan from the earlier snapshot to the later group's
-accepted effects, in pages of 32. Replay uses the live edit interpreter on an
+accepted effects, in pages of 32. The registered handler decodes each member
+using `recoveryEffect`. Replay uses the live edit interpreter on an
 isolated value. The result must match the later snapshot. Split and merge
 relationships follow paragraph identities through structural changes. Reversing
 the comparison transposes the relationships. If the chain is missing, Write can
@@ -61,15 +82,12 @@ See the [1.1 verification record](../verification/undokit-1.1.md) for current
 coverage. The [1.0 baseline](../verification/undokit-1.0.md) includes measured
 rename costs.
 
-## Integration work
+## Follow-up work
 
+[Typed sessions](https://github.com/Folio-Suite/Folio/issues/123) use
 [UndoKit 1.1.0](https://github.com/Folio-Suite/UndoKit/releases/tag/1.1.0)
-provides the APIs below. Updating the signed binary leaves the existing
-HistoryEngine writer, Work format and checkpoint browser in place.
+with the existing Work format and checkpoint browser.
 
-- [Typed sessions](https://github.com/Folio-Suite/Folio/issues/123) must preserve
-  receipt handling, validate grouped effects before committing, decode recovery
-  effects and coordinate synchronous package writes through one writer.
 - [Interrupted copies](https://github.com/Folio-Suite/Folio/issues/124) and
   [native Versions](https://github.com/Folio-Suite/Folio/issues/125) remain
   Write responsibilities under [#97](https://github.com/Folio-Suite/Folio/issues/97).

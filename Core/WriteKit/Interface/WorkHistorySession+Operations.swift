@@ -1,8 +1,6 @@
 // SPDX-FileCopyrightText: 2026 the Folio Project
 // SPDX-License-Identifier: MIT
 
-import AppKit
-import CryptoKit
 import FolioKit
 import Foundation
 import UndoKit
@@ -46,46 +44,40 @@ extension WorkHistorySession {
   }
 
   /// Reconcile any delivered command from durable host receipts before enabling Undo/Redo.
-  /// Opens the engine on demand and refreshes availability without replaying an
+  /// Opens the session on demand and refreshes availability without replaying an
   /// already accepted authored edit. Reconciliation may recover accepted state.
   /// - Throws: Opening or recovery errors, or ``WorkHistoryError/busy`` while
   ///   an omission fence or unresolved evidence still prevents progress.
   public func reconcile() async throws {
     guard !omissionPending else { throw WorkHistoryError.busy }
-    let engine: any HistoryTransactions = try await transactions()
-    if let result = await engine.reconcile() { try finish(result) }
-    if engine.snapshot.isSuspended { throw WorkHistoryError.busy }
+    let session = try await ready().session
+    if let result = await session.reconcile() { try finish(result) }
+    if isSuspended { throw WorkHistoryError.busy }
     didChange?()
   }
 
-  func ready() async throws -> HistoryEngine {
+  func ready() async throws -> WorkHistoryWriter {
     guard !closed else { throw WorkHistoryError.closed }
-    if let engine { return engine }
-    // Main-actor tasks can interleave while awaiting disk opening. Reuse the
-    // same task so concurrent callers cannot register two engines for one store.
+    if let writer { return writer }
+    // Publish one registration before resuming any concurrent window waiting for it.
     if let opening { return try await opening.value }
-    let adapter = WorkHistoryAdapter(session: self)
-    let host = WorkHistoryHost(adapter: adapter)
-    self.host = host
-    let url = historyStore
-    let registration = registration
-    let mode = openMode
     let task = Task { @MainActor in
-      try await HistoryEngine.open(
-        at: url, scope: registration.scope,
-        workingIdentity: registration.workingIdentity, mode: mode, host: host,
-        limits: HistoryLimits())
+      defer { opening = nil }
+      let opened = try await WorkHistoryWriter(self)
+      writer = opened
+      return opened
     }
     opening = task
-    defer { opening = nil }
-    let opened = try await task.value
-    engine = opened
-    opened.snapshotDidChange = { [weak self] _ in self?.didChange?() }
-    return opened
+    return try await task.value
   }
 
-  func transactions() async throws -> any HistoryTransactions {
-    try await ready()
+  /// Drain the shared History Session after all windows have settled native input.
+  /// Throws if any pending or unresolved edit still prevents a coherent save.
+  public func settleEditing() async throws {
+    guard !omissionPending else { throw WorkHistoryError.busy }
+    let session = try await ready().session
+    try finish(await session.settleEditing())
+    guard canSave else { throw WorkHistoryError.busy }
   }
 
   /// Submit a complete settled Manuscript edit. Known no-ops create no transaction.
@@ -107,20 +99,16 @@ extension WorkHistorySession {
 
   func submit(state: WorkHistoryState, origin: UUID?, preview: WorkPreview? = nil) async throws {
     guard !omissionPending else { throw WorkHistoryError.busy }
-    let engine: any HistoryTransactions = try await transactions()
+    let writer = try await ready()
     if let preview {
-      guard canSave, preview.revision == revision, preview.generation == engine.snapshot.generation
+      guard canSave, preview.revision == revision, preview.generation == writer.session.snapshot.generation
       else { throw WorkHistoryError.busy }
     }
     guard state.manuscript.identifier == committed.identifier else { throw WorkHistoryError.rejected }
     guard state != committedState else { return }
     let change = WorkHistoryChange(before: committedState, after: state, revision: revision)
-    let fingerprint = Data(SHA256.hash(data: try WorkHistoryAdapter.canonicalIntentData(for: change)))
-    let command = HistoryCommand(
-      fingerprint: fingerprint, payload: try WorkHistoryAdapter.encodeChange(change),
-      restorationOrigin: origin, expectedGeneration: engine.snapshot.generation)
-    let result = await engine.submit(command)
-    try finish(result)
+    let commands = try writer.commands()
+    try finish(await commands.submit(WorkHistoryCommand(change, origin: origin)))
   }
 
   /// Request one durable Undo operation in the current history generation.
@@ -130,8 +118,8 @@ extension WorkHistorySession {
   /// Refresh editor presentation from accepted Work state after successful completion.
   public func undo() async throws {
     guard !omissionPending else { throw WorkHistoryError.busy }
-    let engine: any HistoryTransactions = try await transactions()
-    try finish(await engine.undo(expectedGeneration: engine.snapshot.generation))
+    let session = try await ready().session
+    try finish(await session.undo())
   }
   /// Request one durable Redo operation in the current history generation.
   /// Settle and submit native input first; refresh editor presentation after completion.
@@ -139,8 +127,8 @@ extension WorkHistorySession {
   ///   or ``WorkHistoryError/busy`` during omission publication.
   public func redo() async throws {
     guard !omissionPending else { throw WorkHistoryError.busy }
-    let engine: any HistoryTransactions = try await transactions()
-    try finish(await engine.redo(expectedGeneration: engine.snapshot.generation))
+    let session = try await ready().session
+    try finish(await session.redo())
   }
 
   /// Select whether new ordinary edits are retained. Re-enabling saves a
@@ -151,14 +139,14 @@ extension WorkHistorySession {
   /// - Throws: ``WorkHistoryError/busy`` unless current input is fully accepted,
   ///   or opening, encoding, or history-storage errors.
   public func setRecording(_ mode: HistoryRecordingMode) async throws {
-    let engine = try await ready()
+    let advanced = try await ready().session.advanced
     guard canSave else { throw WorkHistoryError.busy }
     if mode == .on {
-      _ = try engine.setRecording(.on,
+      _ = try advanced.setRecording(.on,
         baseline: try WorkHistoryAdapter.encodeState(committedState),
         resources: resourceReferences(committedResources))
     } else {
-      try engine.setRecording(.off)
+      try advanced.setRecording(.off)
     }
     didChange?()
   }
@@ -202,7 +190,7 @@ extension WorkHistorySession {
   /// - Throws: A mismatched or unavailable publication state, history-reset
   ///   errors, or receipt-cleanup errors. The token remains available for retry.
   public func completeOmissionAfterSave(_ token: UUID) throws {
-    guard let engine else { throw WorkHistoryError.busy }
+    guard let advanced else { throw WorkHistoryError.busy }
     guard omissionPublication == token, omissionManuscript == committed else {
       throw WorkHistoryError.busy
     }
@@ -212,7 +200,7 @@ extension WorkHistorySession {
     }
     if omissionPhase == .retireGeneration {
       let baseline = try WorkHistoryAdapter.encodeState(committedState)
-      _ = try engine.clearHistory(adopting: baseline, resources: resourceReferences(committedResources))
+      _ = try advanced.clearHistory(adopting: baseline, resources: resourceReferences(committedResources))
       omissionPhase = .stripReceipts
       didChange?()
     }
@@ -249,7 +237,7 @@ extension WorkHistorySession {
   @discardableResult public func resetUnresolvedHistory(
     adopting manuscript: Manuscript, quarantineAt destination: URL
   ) throws -> UUID {
-    guard !closed, !omissionPending, let engine, let work,
+    guard !closed, !omissionPending, let advanced, let work,
       manuscript.identifier == committed.identifier,
       try WorkStore.readStore(at: hostStore).manuscript == manuscript else {
       throw WorkHistoryError.busy
@@ -260,7 +248,7 @@ extension WorkHistorySession {
     try work.resourceStore.validate(resources)
     let baseline = try WorkHistoryAdapter.encodeState(
       WorkHistoryState(manuscript: manuscript, resources: resources))
-    let generation = try engine.resetUnresolvedHistory(
+    let generation = try advanced.resetUnresolvedHistory(
       adopting: baseline, resources: resourceReferences(resources), quarantineAt: destination)
     committed = manuscript
     committedResources = resources
@@ -274,12 +262,12 @@ extension WorkHistorySession {
     return generation
   }
 
-  func finish(_ result: HistoryResult) throws {
+  func finish(_ result: HistorySubmissionResult) throws {
     didChange?()
     switch result {
     case .accepted, .noChange: break
     case .rejected: throw WorkHistoryError.rejected
-    case .failure(let failure): throw failure
+    case .unexecuted(let failure), .failed(let failure), .unresolved(let failure): throw failure
     @unknown default: throw WorkHistoryError.busy
     }
   }
@@ -291,12 +279,12 @@ extension WorkHistorySession {
   /// - Throws: Busy/unsettled state, or opening, encoding, or history-storage errors.
   /// Capturing a checkpoint does not mark the host document saved.
   public func createCheckpoint(name: String) async throws -> UUID {
-    let retention: any HistoryRetentionManaging = try await ready()
+    let retention = try await ready().session.advanced
     guard canSave else { throw WorkHistoryError.busy }
     let id = UUID()
     _ = try retention.createCheckpoint(
       id: id, name: name,
-      state: try WorkHistoryAdapter.encodeState(committedState, group: engine?.readIdentity().latestGroupID),
+      state: try WorkHistoryAdapter.encodeState(committedState, group: retention.readIdentity().latestGroupID),
       resources: resourceReferences(committedResources))
     didChange?()
     return id
@@ -310,7 +298,7 @@ extension WorkHistorySession {
   /// Settle native input first. Restoring the current accepted state is a no-op.
   /// Refresh native editors after acceptance; the operation does not save the document.
   public func restore(checkpointID: UUID) async throws {
-    let history: any HistoryReading = try await ready()
+    let history = try await ready().session.advanced
     guard let checkpoint = try history.checkpoint(id: checkpointID) else {
       throw WorkHistoryError.invalidPackage
     }
@@ -322,13 +310,12 @@ extension WorkHistorySession {
   /// Fetch at most one bounded page of checkpoint metadata for a host presentation.
   /// - Parameter limit: Maximum row count in `1...100`, the session's current read-page limit.
   /// - Returns: The earliest checkpoints in ascending history sequence, or an
-  ///   empty array before the engine opens. This interface has no paging cursor.
-  /// - Throws: Query-limit or storage errors from an opened history engine.
-  /// Does not reconstruct historical content or open the engine on demand.
+  ///   empty array before the session opens. This interface has no paging cursor.
+  /// - Throws: Query-limit or storage errors from an opened history session.
+  /// Does not reconstruct historical content or open the session on demand.
   public func checkpoints(limit: Int = 100) throws -> [WorkCheckpoint] {
-    guard let engine else { return [] }
-    let history: any HistoryReading = engine
-    return try history.checkpoints(after: nil, limit: limit).map {
+    guard let advanced else { return [] }
+    return try advanced.checkpoints(after: nil, limit: limit).map {
       WorkCheckpoint(id: $0.id, name: $0.name ?? "", recordedAt: $0.recordedAt)
     }
   }
@@ -336,42 +323,51 @@ extension WorkHistorySession {
   /// Finish delivered work and release ownership. No further operations are accepted by this session.
   /// Suspended recovery evidence is retained; an ordinary close removes private
   /// working storage on a best-effort basis. The Work's saved package is untouched.
-  /// - Throws: Opening or engine-close errors. On failure the session is not marked closed.
+  /// - Throws: Opening or session-close errors. On failure the session is not marked closed.
   public func close() async throws {
-    if let opening { engine = try await opening.value }
-    let preserveRecovery = isSuspended
-    try await engine?.close()
+    guard !closed else { return }
+    if let opening { _ = try await opening.value }
+    // Closing detaches the engine. Its final snapshot can no longer tell us
+    // whether the private copy had unresolved evidence or an in-flight delivery.
+    let preserveRecovery = isSuspended || isPending
+    try await writer?.close()
+    guard !closed else { return }
     closed = true
-    if !preserveRecovery && !isSuspended { try? FileManager.default.removeItem(at: directory) }
+    if !preserveRecovery { try? FileManager.default.removeItem(at: directory) }
   }
 
   func stageSave(resources: WorkResourceStore, to destination: URL,
                  omittingHistory: Bool = false) throws -> WorkSaveReport {
-    guard let work else { throw WorkHistoryError.busy }
-    if omittingHistory {
-      guard omissionPhase == .publishing, omissionManuscript == committed,
-        work.manuscript == committed, !isPending, !engineSnapshotSuspended else {
-        throw WorkHistoryError.busy
-      }
-    } else {
-      guard canSave else { throw WorkHistoryError.busy }
+    guard isSettled, let work, let writer else { throw WorkHistoryError.busy }
+
+    func stageHost() throws -> WorkSaveReport {
+      try WorkStore.stageSave(
+        workIdentifier: work.identifier, manuscript: committed,
+        resources: resources, from: hostDirectory, to: destination,
+        omitHistoryReceipts: omittingHistory)
     }
-    let report = try WorkStore.stageSave(
-      workIdentifier: work.identifier, manuscript: committed,
-      resources: resources, from: hostDirectory, to: destination,
-      omitHistoryReceipts: omittingHistory)
-    if omittingHistory { return report }
+    if omittingHistory {
+      guard omissionPhase == .publishing, omissionManuscript == committed else { throw WorkHistoryError.busy }
+      return try stageHost()
+    }
+    guard !omissionPending else { throw WorkHistoryError.busy }
+
+    // The destination must still be empty when WorkStore validates it. Create the
+    // History directory inside the callback and let UndoKit write History.sqlite last.
     let history = destination.appendingPathComponent("History")
-    try FileManager.default.createDirectory(at: history, withIntermediateDirectories: false)
-    guard let engine else { throw WorkHistoryError.busy }
-    try engine.copyStore(to: history.appendingPathComponent("History.sqlite"))
-    let encoder = PropertyListEncoder()
-    encoder.outputFormat = .xml
-    try encoder.encode(registration).write(
-      to: history.appendingPathComponent("Registration.plist"), options: .atomic)
-    try WorkResourceStore.markHistory(in: destination)
+    var report: WorkSaveReport?
+    try writer.session.advanced.withSynchronousCoordinatedCopy(
+      to: history.appendingPathComponent("History.sqlite")
+    ) { _ in
+      report = try stageHost()
+      try FileManager.default.createDirectory(at: history, withIntermediateDirectories: false)
+      let encoder = PropertyListEncoder()
+      encoder.outputFormat = .xml
+      try encoder.encode(registration).write(
+        to: history.appendingPathComponent("Registration.plist"), options: .atomic)
+      try WorkResourceStore.markHistory(in: destination)
+    }
+    guard let report else { throw WorkHistoryError.busy }
     return report
   }
-
-  private var engineSnapshotSuspended: Bool { engine?.snapshot.isSuspended ?? true }
 }

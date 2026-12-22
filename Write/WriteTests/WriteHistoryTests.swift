@@ -331,3 +331,45 @@ import XCTest
         XCTAssertFalse(FileManager.default.fileExists(atPath: unavailable.path))
     }
 }
+
+extension WriteHistoryTests {
+    func testSecondWindowCompositionBlocksSaveUntilSettled() async throws {
+        let url = FileManager.default.temporaryDirectory
+            .appendingPathComponent(UUID().uuidString).appendingPathExtension("flwrbundle")
+        defer { try? FileManager.default.removeItem(at: url) }
+        let document = WriteDocument()
+        document.historyErrorHandler = { error in
+            XCTFail("Unexpected document history error: \(error)")
+        }
+        defer { document.close() }
+        document.makeWindowControllers()
+        try await document.flushHistory()
+        let history = try XCTUnwrap(document.work.history)
+        document.makeWindowControllers()
+        try await document.flushHistory()
+        XCTAssertIdentical(document.work.history, history)
+        XCTAssertEqual(document.windowControllers.count, 2)
+        let second = try XCTUnwrap(document.windowControllers.last?.contentViewController as? ManuscriptViewController)
+        let text = try XCTUnwrap(second.activeEditor.textView)
+        text.setMarkedText("draft", selectedRange: NSRange(location: 5, length: 0),
+                           replacementRange: NSRange(location: 0, length: 0))
+        XCTAssertTrue(second.hasMarkedText)
+        XCTAssertThrowsError(try document.fileWrapper(ofType: workDocumentType))
+        do {
+            try await save(document, to: url)
+            XCTFail("Marked text in another window must block publication")
+        } catch WorkHistoryError.busy {}
+        XCTAssertFalse(FileManager.default.fileExists(atPath: url.path))
+        XCTAssertFalse(history.canUndo)
+        text.insertText("final", replacementRange: text.markedRange())
+        try await save(document, to: url)
+        let reopened = try Work(contentsOf: url)
+        let restored = try XCTUnwrap(reopened.history)
+        try await restored.reconcile()
+        XCTAssertEqual(reopened.text.string, "final")
+        try await restored.undo()
+        XCTAssertEqual(reopened.text.string, "")
+        XCTAssertFalse(restored.canUndo)
+        try await restored.close()
+    }
+}

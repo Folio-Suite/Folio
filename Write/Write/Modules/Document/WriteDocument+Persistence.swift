@@ -21,7 +21,8 @@ extension WriteDocument {
     // NSDocument can request an in-memory representation through this hook. Our
     // disk-save override below uses staged package URLs to avoid copying all resources.
     override func fileWrapper(ofType typeName: String) throws -> FileWrapper {
-        try work.fileWrapper()
+        try requireSettledInput()
+        return try work.fileWrapper()
     }
 
     override func write(to url: URL, ofType typeName: String,
@@ -30,6 +31,7 @@ extension WriteDocument {
         // NSDocument creates a safe-save location and performs the final replacement,
         // backup, Versions, and change-count work after this hook returns.
         try MainActor.assumeIsolated {
+            try requireSettledInput()
             if omittingHistoryForCurrentSave && saveOperation != .saveOperation {
                 throw WorkHistoryError.busy
             }

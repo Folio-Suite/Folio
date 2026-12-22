@@ -311,15 +311,15 @@ import XCTest
     let before = history.availability
     let publication = try history.beginOmissionPublication()
     try work.stageSave(from: nil, toEmptyPackageAt: omitted, omittingHistory: true)
-    let engine = try XCTUnwrap(history.engine)
-    let plan = try engine.beginRecoveryPlan(to: .checkpoint(checkpoint), using: .acceptedEffects)
+    let advanced = try XCTUnwrap(history.advanced)
+    let plan = try advanced.beginRecoveryPlan(to: .checkpoint(checkpoint), using: .acceptedEffects)
     XCTAssertThrowsError(try history.completeOmissionAfterSave(publication))
     let fenced = history.availability
     XCTAssertEqual(fenced.generation, before.generation)
     XCTAssertGreaterThan(fenced.version, before.version)
     XCTAssertTrue(fenced.isSuspended)
     XCTAssertFalse(history.canSave)
-    engine.releaseRecoveryPlan(plan)
+    advanced.releaseRecoveryPlan(plan)
     try history.completeOmissionAfterSave(publication)
     let resumed = history.availability
     XCTAssertNotEqual(resumed.generation, before.generation)
