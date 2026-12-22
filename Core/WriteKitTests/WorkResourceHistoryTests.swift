@@ -89,17 +89,12 @@ import XCTest
     let invalid = WorkResource(identifier: .make(), filename: "Missing", byteCount: 1,
                                sha256: String(repeating: "0", count: 64))
     let missing = WorkHistoryState(manuscript: before.manuscript, resources: [invalid])
-    let token = HistoryToken(scope: history.registration.scope,
-                             generation: try XCTUnwrap(history.availability.generation),
-                             sequence: 100, command: UUID())
-    let adapter = WorkHistoryAdapter(session: history)
-    let result = await adapter.deliver(HistoryDelivery(
-      token: token, kind: .command, members: [
-        HistoryMember(payload: try WorkHistoryAdapter.encodeChange(
-          WorkHistoryChange(before: before, after: empty))),
-        HistoryMember(payload: try WorkHistoryAdapter.encodeChange(
-          WorkHistoryChange(before: empty, after: missing))),
-      ], restorationOrigin: nil))
+    let writer = try await history.ready()
+    let command = HistoryCommand(fingerprint: Data([1]), members: [
+      HistoryMember(payload: try WorkHistoryChange(before: before, after: empty).encodedMember()),
+      HistoryMember(payload: try WorkHistoryChange(before: empty, after: missing).encodedMember()),
+    ])
+    let result = await writer.session.advanced.submit(command)
     guard case .rejected = result else {
       XCTFail("Whole group must be rejected")
       return
@@ -109,7 +104,7 @@ import XCTest
     let stored = try WorkStore.readStore(at: history.hostStore)
     XCTAssertEqual(stored.manuscript, before.manuscript)
     XCTAssertEqual(stored.resourceMembership, before.resources)
-    XCTAssertEqual(try WorkStore.historyReceipt(at: history.hostStore, commandID: token.command)?.accepted, false)
+    XCTAssertEqual(try WorkStore.historyReceipt(at: history.hostStore, commandID: command.id)?.accepted, false)
     try await history.close()
   }
 
@@ -120,24 +115,18 @@ import XCTest
     _ = try await history.importResource(from: source(in: directory))
     let before = history.committedState
     let empty = WorkHistoryState(manuscript: before.manuscript, resources: [])
-    let token = HistoryToken(scope: history.registration.scope,
-                             generation: try XCTUnwrap(history.availability.generation),
-                             sequence: 100, command: UUID())
-    let adapter = WorkHistoryAdapter(session: history)
+    let writer = try await history.ready()
     let change = WorkHistoryChange(before: before, after: empty)
-    let delivery = HistoryDelivery(
-      token: token, kind: .command,
-      members: [HistoryMember(payload: try WorkHistoryAdapter.encodeChange(change))],
-      restorationOrigin: nil)
-    let result = await adapter.deliver(delivery)
-    guard case .accepted = result else {
+    let command = HistoryCommand(fingerprint: Data([1]), payload: try change.encodedMember())
+    let result = await writer.session.advanced.submit(command)
+    guard case .accepted(let receipt) = result else {
       XCTFail("Expected acceptance")
       return
     }
     // Model a stale in-memory projection after the host transaction succeeded.
     history.committedResources = before.resources
     work.resourceStore.adoptValidated(before.resources)
-    let recovered = await adapter.outcome(for: token)
+    let recovered = await writer.adapter.outcome(for: receipt.token)
     guard case .accepted(let effects) = recovered else {
       XCTFail("Receipt must prove acceptance")
       return
@@ -146,7 +135,7 @@ import XCTest
     XCTAssertEqual(effects[0].resources.map(\.objectKey), before.resources.map { $0.identifier.rawValue })
     XCTAssertTrue(work.resources.isEmpty)
     XCTAssertTrue(history.committedResources.isEmpty)
-    let repeated = await adapter.deliver(delivery)
+    let repeated = await writer.session.advanced.submit(command)
     guard case .accepted = repeated else {
       XCTFail("Exact retry must return the receipt")
       return
@@ -157,6 +146,41 @@ import XCTest
 }
 
 @MainActor extension WorkResourceHistoryTests {
+  func testCaptureFailureLeavesOriginalUntouchedAndFreshRetryReopensWithResourceUndo() async throws {
+    let root = try directory()
+    let original = try directory()
+    let failed = try directory()
+    let retry = try directory()
+    let work = Work()
+    let history = try work.enableHistory()
+    let id = try await history.importResource(from: source(in: root))
+    try work.stageSave(from: nil, toEmptyPackageAt: original)
+    try await history.removeResource(withIdentifier: id)
+    try await history.settleEditing()
+
+    // Fail inside the capture callback after admission, before History is copied.
+    let held = root.appendingPathComponent("Held.sqlite")
+    try FileManager.default.moveItem(at: history.hostStore, to: held)
+    XCTAssertThrowsError(try work.stageSave(from: original, toEmptyPackageAt: failed))
+    XCTAssertFalse(FileManager.default.fileExists(atPath: failed.appendingPathComponent("History/History.sqlite").path))
+    try FileManager.default.moveItem(at: held, to: history.hostStore)
+    XCTAssertTrue(history.canSave)
+    let saved = try Work(contentsOf: original)
+    XCTAssertEqual(saved.resources.map(\.identifier), [id])
+    try work.stageSave(from: original, toEmptyPackageAt: retry)
+    let reopened = try Work(contentsOf: retry)
+    let restored = try XCTUnwrap(reopened.history)
+    try await restored.reconcile()
+    XCTAssertTrue(reopened.resources.isEmpty)
+    try await restored.undo()
+    XCTAssertEqual(reopened.resources.map(\.identifier), [id])
+    try await restored.redo()
+    XCTAssertTrue(reopened.resources.isEmpty)
+    try await restored.close()
+    try await saved.history?.close()
+    try await history.close()
+  }
+
   func testFailedStagingPreservesOriginalAndOmissionCopiesOnlyCurrentBytes() async throws {
     let directory = try directory()
     let work = Work()
@@ -227,6 +251,7 @@ import XCTest
     XCTAssertEqual(work.resources, membership)
     XCTAssertTrue(history.isSuspended)
     XCTAssertFalse(history.canSave)
+    XCTAssertThrowsError(try work.fileWrapper())
     try FileManager.default.moveItem(at: held, to: history.hostStore)
     do {
       try await history.reconcile()
@@ -237,6 +262,8 @@ import XCTest
     let saved = try Work(fileWrapper: original)
     XCTAssertEqual(saved.resources, membership)
     try await history.close()
+    try await history.close() // A repeated close must preserve the original recovery decision.
+    XCTAssertTrue(FileManager.default.fileExists(atPath: history.historyStore.path))
     XCTAssertTrue(FileManager.default.fileExists(atPath: history.hostStore.path))
     try await saved.history?.close()
     // This fixture explicitly owns its preserved unresolved copy.

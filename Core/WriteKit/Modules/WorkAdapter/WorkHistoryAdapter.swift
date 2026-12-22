@@ -18,28 +18,19 @@ private struct WorkHistoryEvidence: Codable {
   let effects: [WorkHistoryStoredEffect]
 }
 
-// MARK: - Raw framework host adapter
+/// UndoKit retains the handler. The Work owns its private store and semantic state.
+@MainActor final class WorkHistoryAdapter: MainActorHistoryOperationHandler {
+  typealias Command = WorkHistoryCommand
+  typealias Effect = WorkHistoryChange
+  typealias Outcome = HistoryTypedOutcome<Effect>
 
-/// The framework retains this handler, while its Work Session remains weakly owned.
-/// The private host-store copy retains unresolved evidence until close.
-@MainActor final class WorkHistoryAdapter {
   weak var session: WorkHistorySession?
 
-  private let payloadLimit: Int
-
-  init(session: WorkHistorySession, payloadLimit: Int = HistoryLimits().maxPayloadBytes) {
+  init(session: WorkHistorySession) {
     self.session = session
-    self.payloadLimit = payloadLimit
   }
 
-  private static let changeCodec = "app.foliosuite.work.content.change.plist.binary"
   private static let stateCodec = "app.foliosuite.work.content.state.plist.binary"
-
-  static func encodeChange(_ change: WorkHistoryChange) throws -> HistoryPayload {
-    HistoryPayload(family: WorkHistorySession.family, version: 1,
-      data: try WorkHistoryEncoding.encode(
-        PropertyListEncoder().encode(change), codec: changeCodec))
-  }
 
   static func encodeState(_ state: WorkHistoryState, group: UUID? = nil) throws -> HistoryPayload {
     HistoryPayload(family: WorkHistorySession.family, version: 1,
@@ -60,44 +51,21 @@ private struct WorkHistoryEvidence: Codable {
     try snapshot(payload).state()
   }
 
-  static func decodeChange(_ payload: HistoryPayload) throws -> WorkHistoryChange {
-    guard payload.family == WorkHistorySession.family, payload.version == 1 else { throw WorkStore.malformed() }
-    let bytes = try WorkHistoryEncoding.decodeBytes(from: payload.data, codec: changeCodec)
-    guard bytes.count <= 16 * 1_024 * 1_024 else { throw WorkStore.malformed() }
-    return try PropertyListDecoder().decode(WorkHistoryChange.self, from: bytes)
+  func apply(_ commands: [(UUID, Command)], context: HistoryOperationContext) async -> Outcome {
+    execute(commands.map { ($0.0, $0.1.change) }, context: context)
   }
 
-  static func canonicalIntentData(for change: WorkHistoryChange) throws -> Data {
-    try PropertyListEncoder().encode(change)
+  func undo(_ effects: [(UUID, Effect)], context: HistoryOperationContext) async -> Outcome {
+    execute(effects, context: context)
   }
 
-  // MARK: Host callbacks
-
-  func deliver(_ delivery: HistoryDelivery) async -> HistoryHostOutcome {
-    do {
-      let changes = try delivery.members.map { member -> (UUID, WorkHistoryChange) in
-        (member.id, try Self.decodeChange(member.payload))
-      }
-      let outcome = execute(changes, token: delivery.token)
-      switch outcome {
-      case .rejected: return .rejected
-      case .unresolved: return .unresolved
-      case .failure(let failure): return .failure(failure)
-      case .accepted(let effects):
-        guard effects.map(\.memberID) == delivery.members.map(\.id) else { return .unresolved }
-        return .accepted(effects)
-      @unknown default: return .unresolved
-      }
-    } catch let failure as HistoryFailure {
-      return .failure(failure)
-    } catch {
-      return .failure(HistoryFailure(.compatibility, stage: .delivery, disposition: .usable))
-    }
+  func redo(_ effects: [(UUID, Effect)], context: HistoryOperationContext) async -> Outcome {
+    execute(effects, context: context)
   }
 
   // Recovery queries the durable receipt instead of repeating a possibly
   // accepted edit. Absence or unreadable evidence is unresolved, never no-effect.
-  func outcome(for token: HistoryToken) async -> HistoryHostOutcome {
+  func outcome(for token: HistoryToken) async -> Outcome {
     guard let session else { return .unresolved }
     do {
       guard let receipt = try WorkStore.historyReceipt(
@@ -108,8 +76,8 @@ private struct WorkHistoryEvidence: Codable {
 
   // MARK: Atomic host evidence
 
-  private func execute(_ members: [(UUID, WorkHistoryChange)], token: HistoryToken)
-    -> HistoryHostOutcome {
+  private func execute(_ members: [(UUID, WorkHistoryChange)], context: HistoryOperationContext) -> Outcome {
+    let token = context.token
     guard let session, let work = session.work, !session.closed, !session.omissionPending,
       token.scope == session.registration.scope else {
       return .unresolved
@@ -120,8 +88,10 @@ private struct WorkHistoryEvidence: Codable {
         return try outcome(receipt, token: token, session: session)
       }
       let prepared: PreparedGroup
+      let proposal: HistoryPreparedEffects<Effect>
       do {
         prepared = try prepare(members, session: session, work: work)
+        proposal = try prepareEffects(prepared.effects, context: context)
       } catch { return try reject(token, session: session, work: work) }
       let edits = members.flatMap { $0.1.edits }
       if edits.contains(where: { !$0.resources.isEmpty }), !stageResources(work, session: session) {
@@ -129,7 +99,7 @@ private struct WorkHistoryEvidence: Codable {
       }
       let evidence = WorkHistoryEvidence(
         generation: token.generation, sequence: token.sequence,
-        effects: prepared.receipt)
+        effects: prepared.effects.map { WorkHistoryStoredEffect(member: $0.memberID, change: $0.redo) })
       try WorkStore.commitHistory(
         at: session.hostStore, workIdentifier: work.identifier,
         change: .init(revision: session.revision, edits: edits, resources: prepared.state.resources),
@@ -138,7 +108,7 @@ private struct WorkHistoryEvidence: Codable {
           accepted: true, evidence: try PropertyListEncoder().encode(evidence)))
       session.revision += 1
       adoptAcceptedState(prepared.state, session: session, work: work)
-      return .accepted(prepared.effects)
+      return proposal.outcome
     } catch {
       // A save error cannot establish no effect; reconciliation reads the atomic receipt.
       return .unresolved
@@ -147,8 +117,7 @@ private struct WorkHistoryEvidence: Codable {
 
   private struct PreparedGroup {
     var state: WorkHistoryState
-    var effects: [HistoryEffect] = []
-    var receipt: [WorkHistoryStoredEffect] = []
+    var effects: [HistoryTypedEffect<Effect>] = []
   }
 
   private func prepare(_ members: [(UUID, WorkHistoryChange)], session: WorkHistorySession,
@@ -165,32 +134,10 @@ private struct WorkHistoryEvidence: Codable {
         try work.resourceStore.validate(group.state.resources)
         try work.resourceStore.validate(next.resources)
       }
-      group.effects.append(try Self.effect(member: memberID, change: change.effect, session: session))
-      group.receipt.append(WorkHistoryStoredEffect(member: memberID, change: change.effect))
+      group.effects.append(Self.effect(member: memberID, change: change.effect, session: session))
       group.state = next
     }
-    try Self.validateEffects(group.effects, limit: payloadLimit)
     return group
-  }
-
-  // Mirror the 1.0 raw host's finalization budgets before the first host write.
-  // Resource keys are validated Work identifiers and fixed-size SHA-256 strings.
-  static func validateEffects(_ effects: [HistoryEffect], limit: Int) throws {
-    var undoBytes = 0
-    var redoBytes = 0
-    var references = 0
-    var keyBytes = 0
-    for effect in effects {
-      undoBytes += effect.undo.data.count
-      redoBytes += effect.redo.data.count
-      references += effect.resources.count
-      for item in effect.resources {
-        keyBytes += item.objectKey.utf8.count + (item.versionKey?.utf8.count ?? 0) + 64
-      }
-      guard undoBytes <= limit, redoBytes <= limit,
-        effect.resources.count <= 1_000, references <= 10_000, keyBytes <= limit
-      else { throw WorkHistoryError.rejected }
-    }
   }
 
   private func adoptAcceptedState(
@@ -215,7 +162,7 @@ private struct WorkHistoryEvidence: Codable {
   }
 
   private func reject(_ token: HistoryToken, session: WorkHistorySession, work: Work) throws
-    -> HistoryHostOutcome {
+    -> Outcome {
     try WorkStore.commitHistory(
       at: session.hostStore, workIdentifier: work.identifier,
       change: .init(revision: session.revision, edits: [], resources: session.committedResources),
@@ -226,15 +173,15 @@ private struct WorkHistoryEvidence: Codable {
   }
 
   private func outcome(_ receipt: WorkStore.HistoryReceipt, token: HistoryToken,
-                       session: WorkHistorySession) throws -> HistoryHostOutcome {
+                       session: WorkHistorySession) throws -> Outcome {
     guard receipt.fingerprint == Self.receiptFingerprint(token) else { return .unresolved }
     guard receipt.accepted else { return .rejected }
     let evidence = try PropertyListDecoder().decode(WorkHistoryEvidence.self, from: receipt.evidence)
     guard evidence.generation == token.generation, evidence.sequence == token.sequence else {
       return .unresolved
     }
-    let effects = try evidence.effects.map {
-      try Self.effect(member: $0.member, change: $0.change, session: session)
+    let effects = evidence.effects.map {
+      Self.effect(member: $0.member, change: $0.change, session: session)
     }
     let stored = try WorkStore.readStore(at: session.hostStore)
     guard let work = session.work, stored.identifier == work.identifier else { return .unresolved }
@@ -249,27 +196,12 @@ private struct WorkHistoryEvidence: Codable {
   }
 
   private static func effect(member: UUID, change: WorkHistoryChange,
-                             session: WorkHistorySession) throws -> HistoryEffect {
-    HistoryEffect(memberID: member, undo: try encodeChange(change.inverse),
-      redo: try encodeChange(change), resources: session.resourceReferences(for: change))
+                             session: WorkHistorySession) -> HistoryTypedEffect<Effect> {
+    HistoryTypedEffect(memberID: member, undo: change.inverse, redo: change,
+      resources: session.resourceReferences(for: change))
   }
 
   private static func receiptFingerprint(_ token: HistoryToken) -> String {
     token.scope.uuidString + ":" + token.generation.uuidString + ":" + String(token.sequence)
-  }
-}
-
-/// Nonisolated protocol bridge; all document and domain work stays on MainActor.
-final class WorkHistoryHost: HistoryHost {
-  private let adapter: WorkHistoryAdapter
-
-  init(adapter: WorkHistoryAdapter) { self.adapter = adapter }
-
-  func deliver(_ delivery: HistoryDelivery) async -> HistoryHostOutcome {
-    await adapter.deliver(delivery)
-  }
-
-  func outcome(for token: HistoryToken) async -> HistoryHostOutcome {
-    await adapter.outcome(for: token)
   }
 }

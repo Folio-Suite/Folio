@@ -1,7 +1,6 @@
 // SPDX-FileCopyrightText: 2026 the Folio Project
 // SPDX-License-Identifier: MIT
 
-import CryptoKit
 import FolioKit
 import Foundation
 import UndoKit
@@ -90,9 +89,9 @@ struct WorkHistoryRegistration: Codable {
   var committedState: WorkHistoryState {
     WorkHistoryState(manuscript: committed, resources: committedResources)
   }
-  var engine: HistoryEngine?
-  var opening: Task<HistoryEngine, Error>?
-  var host: WorkHistoryHost?
+  var writer: WorkHistoryWriter?
+  var opening: Task<WorkHistoryWriter, Error>?
+  var advanced: HistorySessionAdvanced? { writer?.session.advanced }
   var closed = false
   enum OmissionFinalizationPhase { case none, publishing, retireGeneration, stripReceipts }
   var omissionPhase: OmissionFinalizationPhase = .none
@@ -100,7 +99,7 @@ struct WorkHistoryRegistration: Codable {
   var omissionPublication: UUID?
   var omissionManuscript: Manuscript?
   private var projectedAvailability: HistorySnapshot?
-  private var projectedEngineVersion: Int64?
+  private var projectedSessionVersion: Int64?
 
   /// Called after coherent availability changes. Refresh views without creating another edit.
   /// The session retains this main-actor closure; capture a retaining host weakly.
@@ -118,40 +117,48 @@ struct WorkHistoryRegistration: Codable {
   /// An omission publication fence suppresses both Undo and Redo.
   public var canRedo: Bool { availability.canRedo }
   /// The projected scope, generation, version, and eligibility used by native presentation.
-  /// Includes session-level omission fences in addition to engine availability.
+  /// Includes session-level omission fences in addition to session availability.
   /// Before opening, commands are unavailable; the version advances when the
-  /// projection or underlying engine version changes.
+  /// projection or underlying session version changes.
   public var availability: HistorySnapshot {
-    let source = engine?.snapshot ?? HistorySnapshot(
-      canUndo: false, canRedo: false, isSuspended: false, hasPending: opening != nil)
+    let source = writer?.session.snapshot
     let prior = projectedAvailability
     let candidate = HistorySnapshot(
-      canUndo: !omissionPending && source.canUndo,
-      canRedo: !omissionPending && source.canRedo,
-      isSuspended: omissionPending || source.isSuspended,
-      hasPending: source.hasPending, scope: source.scope, generation: source.generation,
+      canUndo: !omissionPending && writer?.session.status.canUndo == true,
+      canRedo: !omissionPending && writer?.session.status.canRedo == true,
+      isSuspended: isSuspended,
+      hasPending: isPending, scope: source?.scope, generation: source?.generation,
       version: prior?.version ?? 0)
-    if let prior, projectedEngineVersion == source.version, candidate == prior { return prior }
+    if let prior, projectedSessionVersion == source?.version, candidate == prior { return prior }
     let projection = HistorySnapshot(
       canUndo: candidate.canUndo, canRedo: candidate.canRedo,
       isSuspended: candidate.isSuspended, hasPending: candidate.hasPending,
       scope: candidate.scope, generation: candidate.generation,
       version: (prior?.version ?? -1) + 1)
     projectedAvailability = projection
-    projectedEngineVersion = source.version
+    projectedSessionVersion = source?.version
     return projection
   }
   /// Whether asynchronous opening or a history command is pending.
   /// Provisional Work input alone is detected by ``canSave``, not this property.
-  public var isPending: Bool { opening != nil || engine?.snapshot.hasPending == true }
-  /// Whether unresolved engine evidence or an omission fence suspends history use.
+  public var isPending: Bool {
+    opening != nil || writer?.session.status.phase == .busy || writer?.session.snapshot.hasPending == true
+  }
+  /// Whether unresolved session evidence or an omission fence suspends history use.
   /// A suspended session requires reconciliation or completion of the publication boundary.
-  public var isSuspended: Bool { omissionPending || engine?.snapshot.isSuspended == true }
+  public var isSuspended: Bool {
+    let status = writer?.session.status
+    return omissionPending || status?.phase == .suspended || status?.phase == .blocked ||
+      status?.requiresDraftDecision == true
+  }
   /// Whether the opened session is live, has no pending or suspended operation,
   /// and the Work's Manuscript and resources exactly match accepted state.
   /// Hosts must await opening and settle provisional input before ordinary saving.
-  public var canSave: Bool {
-    !closed && engine != nil && !isPending && !isSuspended &&
+  public var canSave: Bool { !omissionPending && isSettled }
+
+  // Omission has its own publication fence, but requires the same coherent host pair.
+  var isSettled: Bool {
+    !closed && writer?.session.status.isEditingBlocked == false && !isPending &&
       work?.manuscript == committed && work?.resources == committedResources
   }
 

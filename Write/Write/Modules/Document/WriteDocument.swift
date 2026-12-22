@@ -156,11 +156,14 @@ extension WriteDocument {
     // NSTextView can have uncommitted input-method composition (marked text).
     // Ask each editor to settle first; saving an intermediate composition would
     // turn a provisional user gesture into an authoritative history change.
-    private func settleNativeEditing() -> Bool {
-        for controller in windowControllers {
-            guard let manuscript = controller.contentViewController as? ManuscriptViewController else { continue }
-            if manuscript.hasMarkedText { return false }
+    private var hasMarkedText: Bool {
+        windowControllers.contains {
+            ($0.contentViewController as? ManuscriptViewController)?.hasMarkedText == true
         }
+    }
+
+    private func settleNativeEditing() -> Bool {
+        guard !hasMarkedText else { return false }
         for controller in windowControllers {
             (controller.contentViewController as? ManuscriptViewController)?.settleNativeEditing()
         }
@@ -171,11 +174,7 @@ extension WriteDocument {
     private func settleProvisionalEdit() {
         guard !refreshingFromHistory else { return }
         guard let history = work.history, let nativeHistory else { return }
-        guard !windowControllers.contains(where: {
-            ($0.contentViewController as? ManuscriptViewController)?.hasMarkedText == true
-        }) else {
-            return
-        }
+        guard !hasMarkedText else { return }
         let manuscript = work.manuscript
         guard manuscript != submittedManuscript else {
             nativeHistory.didSettleProvisionalEdit()
@@ -348,7 +347,15 @@ extension WriteDocument {
         guard settleNativeEditing() else { throw WorkHistoryError.busy }
         if let submissionTail { await submissionTail.value }
         if let submissionError { throw submissionError }
-        guard history.canSave else { throw WorkHistoryError.busy }
+        try await history.settleEditing()
+        // Other windows can receive input while either await is suspended.
+        try requireSettledInput()
+    }
+
+    // Recheck at the synchronous hook. AppKit can ask for bytes after the async flush.
+    func requireSettledInput() throws {
+        if let submissionError { throw submissionError }
+        guard !hasMarkedText, submissionsPending == 0 else { throw WorkHistoryError.busy }
     }
 
     private func retryRejectedSubmission(_ history: WorkHistorySession) {

@@ -33,15 +33,15 @@ import XCTest
     let start = try state(original, extra: [second])
     let end = try state(renamed, extra: [second])
     let change = WorkHistoryChange(before: start, after: end)
-    XCTAssertEqual(try WorkHistoryAdapter.encodeChange(short).data.count,
-                   try WorkHistoryAdapter.encodeChange(change).data.count)
+    XCTAssertEqual(try short.encodedMember().data.count,
+                   try change.encodedMember().data.count)
     XCTAssertEqual(try change.applying(to: start), end)
     XCTAssertEqual(try change.inverse.applying(to: end), start)
     XCTAssertThrowsError(try change.applying(to: end))
     work.manuscript = start.manuscript
     let history = try work.enableHistory()
     try await history.submit(manuscript: end.manuscript)
-    let group = try XCTUnwrap(history.engine?.readIdentity().latestGroupID)
+    let group = try XCTUnwrap(history.advanced?.readIdentity().latestGroupID)
     let receipt = try XCTUnwrap(WorkStore.historyReceipt(at: history.hostStore, commandID: group))
     XCTAssertLessThan(receipt.evidence.count, 1_024)
     XCTAssertEqual(try WorkStore.readStore(at: history.hostStore).revision, 1)
@@ -83,7 +83,7 @@ import XCTest
     XCTAssertEqual(work.text.title, "Later title")
     let merged = try history.ancestry(from: later, to: history.version(nil))
     XCTAssertTrue(merged.related(split[1].identifier, first.identifier))
-    XCTAssertEqual(try history.engine?.historyPage(limit: 20).last?.restorationOrigin, sourceID)
+    XCTAssertEqual(try history.advanced?.historyPage(limit: 20).last?.restorationOrigin, sourceID)
     let opened = try Work(fileWrapper: work.fileWrapper())
     let resumed = try XCTUnwrap(opened.history)
     try await resumed.reconcile()
@@ -183,7 +183,7 @@ extension WorkBrowserTests {
     work.manuscript = original
     let history = try work.enableHistory()
     try await history.submit(manuscript: formatted)
-    let group = try XCTUnwrap(history.engine?.readIdentity().latestGroupID)
+    let group = try XCTUnwrap(history.advanced?.readIdentity().latestGroupID)
     let receipt = try XCTUnwrap(WorkStore.historyReceipt(at: history.hostStore, commandID: group))
     XCTAssertLessThan(receipt.evidence.count, 2_048)
     try await history.submit(manuscript: moved)
@@ -275,70 +275,6 @@ extension WorkBrowserTests {
       XCTAssertEqual(error as? WorkHistoryError, .unsupportedHistory)
     }
     XCTAssertTrue(original.matchesContents(of: package))
-    try await history.close()
-  }
-}
-
-extension WorkBrowserTests {
-  func testBothEffectDirectionsHaveIndependentGroupBudgets() throws {
-    func effect(_ undo: Int, _ redo: Int) -> HistoryEffect {
-      HistoryEffect(memberID: UUID(),
-        undo: HistoryPayload(family: "example", data: Data(count: undo)),
-        redo: HistoryPayload(family: "example", data: Data(count: redo)), resources: [])
-    }
-    let first = effect(5, 6)
-    XCTAssertNoThrow(try WorkHistoryAdapter.validateEffects([first, effect(5, 4)], limit: 10))
-    XCTAssertThrowsError(try WorkHistoryAdapter.validateEffects([first, effect(6, 4)], limit: 10))
-    XCTAssertThrowsError(try WorkHistoryAdapter.validateEffects([first, effect(5, 5)], limit: 10))
-  }
-
-  func testWholeGroupIsRefusedBeforeSavingAndExactRetryIsIdempotent() async throws {
-    let work = Work()
-    let history = try work.enableHistory()
-    try await history.reconcile()
-    let initial = history.committedState
-    let next = WorkHistoryState(manuscript: try manuscript(work, work.text.paragraphs, title: "A"), resources: [])
-    let end = WorkHistoryState(manuscript: try manuscript(work, work.text.paragraphs, title: "B"), resources: [])
-    let generation = try XCTUnwrap(history.availability.generation)
-    let first = try WorkHistoryAdapter.encodeChange(WorkHistoryChange(before: initial, after: next, revision: 0))
-    let second = try WorkHistoryAdapter.encodeChange(WorkHistoryChange(before: next, after: end, revision: 0))
-    func delivery(_ sequence: Int64) -> HistoryDelivery {
-      HistoryDelivery(token: HistoryToken(scope: history.registration.scope, generation: generation,
-        sequence: sequence, command: UUID()), kind: .command, members: [
-          HistoryMember(payload: first), HistoryMember(payload: second),
-        ], restorationOrigin: nil)
-    }
-    let limited = WorkHistoryAdapter(session: history, payloadLimit: max(first.data.count, second.data.count))
-    let rejected = delivery(1)
-    guard case .rejected = await limited.deliver(rejected) else {
-      XCTFail("Group exceeds limit")
-      return
-    }
-    XCTAssertEqual(try WorkStore.readStore(at: history.hostStore).revision, 0)
-    XCTAssertEqual(work.manuscript, initial.manuscript)
-    let adapter = WorkHistoryAdapter(session: history)
-    let accepted = delivery(2)
-    guard case .accepted(let effects) = await adapter.deliver(accepted) else {
-      XCTFail("Expected acceptance")
-      return
-    }
-    history.committed = initial.manuscript
-    work.manuscript = initial.manuscript
-    guard case .accepted(let replay) = await adapter.outcome(for: accepted.token) else {
-      XCTFail("No receipt")
-      return
-    }
-    XCTAssertEqual(replay, effects)
-    XCTAssertEqual(work.manuscript, end.manuscript)
-    guard case .accepted = await adapter.deliver(accepted) else {
-      XCTFail("Retry lost receipt")
-      return
-    }
-    guard case .rejected = await adapter.deliver(delivery(3)) else {
-      XCTFail("Stale revision")
-      return
-    }
-    XCTAssertEqual(try WorkStore.readStore(at: history.hostStore).revision, 1)
     try await history.close()
   }
 }

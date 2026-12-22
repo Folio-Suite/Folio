@@ -7,8 +7,8 @@ SPDX-License-Identifier: MIT
 
 Local verification for [#122](https://github.com/Folio-Suite/Folio/issues/122)
 on 2026-12-21 used Apple silicon, macOS 27.2.1 (26B131) and Xcode 27.3
-(27C47). The Suite remains at 0.1.0 (1). WriteKit retains its HistoryEngine
-writer and existing Work format.
+(27C47). The Suite remains at 0.1.0 (1). The dependency upgrade in [#129](https://github.com/Folio-Suite/Folio/pull/129)
+kept the HistoryEngine writer and existing Work format.
 
 ## Artifact and builds
 
@@ -54,3 +54,38 @@ checkpoint preview, restoration, reopening and Undo of the restoration.
 
 Intel execution, UI automation, installation into /Library/Frameworks,
 Release archives and distribution signing were outside this run.
+
+## Typed Work writer
+
+Local checks for [#123](https://github.com/Folio-Suite/Folio/issues/123)
+used the same Mac and toolchain on 2026-12-21.
+
+- Before switching writers, the typed handler passed grouped replay, receipt
+  retry, malformed member and oversized effect tests against the signed binary.
+  The size test makes two individually small members exceed the combined
+  budget in one direction at a time.
+- A window opening while Save settled the session could start a second
+  reconciliation and report a spurious busy error. A repeat run also aborted
+  inside XCTest. Both the resource autosave and second-window tests caught
+  the busy error directly when configured to fail on unexpected document
+  errors. After sharing the initial reconciliation task, both passed three
+  consecutive iterations with those checks enabled.
+- A fresh `bash scripts/check-build.sh` passed for both Mac architectures,
+  including public interface checks and all three unsigned standalone apps.
+- After moving the shared opening task into `2872464`, the typed writer
+  passed 20 consecutive iterations of the resource-only Undo/Redo test
+  with the error checks above. All 108 non-UI tests passed on arm64
+  in a fresh signed Folio run.
+  Coverage includes refusal during pending delivery, failure inside the
+  capture callback, retry in a fresh directory, repeated close with unresolved
+  evidence and programmatically marked text in a second window.
+- The shared Debug runtime probe passed. A separate local consumer wrote two
+  chapter renames and checkpoints using the #122 products. The typed writer
+  reopened that package, exercised Undo, Redo, checkpoint restoration and
+  Undo of restoration, then saved another package. The #122 products reopened
+  the latter and repeated the same operations. This checks the existing
+  Work representation on synthetic data.
+
+These checks exclude physical input-method interaction, Intel execution,
+installed or signed standalone runtime tests for the typed writer, and
+process-interruption discovery under [#124](https://github.com/Folio-Suite/Folio/issues/124).
