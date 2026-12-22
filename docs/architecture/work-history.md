@@ -59,6 +59,36 @@ pending. Discovery can remove clean, inactive working directories. This
 protocol covers submitted changes. Text still in an input method or waiting
 for submission can be lost.
 
+## Restoring a saved version
+
+The async document path in
+[`WriteDocument+Versions.swift`](../../Write/Write/Modules/Document/WriteDocument+Versions.swift)
+accepts a selected local Work package and an asynchronous confirmation.
+It settles the editors in every window. A marked composition blocks selection.
+WriteKit performs a coordinated read, checks the Work and Manuscript identities,
+validates resource bytes and inspects any History in isolation. It refuses
+suspended or unfinished History and verifies the accepted receipts against
+UndoKit before offering the selection. A package saved without History is
+eligible too.
+
+Confirmation authorizes only that selection. The document rechecks the
+destination, native input and writer. WriteKit checks the working identity,
+revision, generation and source file metadata again. An older version may
+supply resources absent from the live Work. Only the selected membership
+is imported, and the displaced resources stay available for Undo.
+
+The existing writer accepts the restoration in one group. Its origin is
+a content-derived UUID covering the selected Manuscript and resource metadata,
+including byte digests. Two versions with the same authored state share an
+origin. This identifier cannot identify a specific macOS file revision.
+The document refreshes every window after acceptance. Save and Close wait for
+the pending submission. The original file stays untouched until a normal save.
+
+This is an asynchronous document operation. Connecting the system Revert menu
+and Versions browser remains part of [#125](https://github.com/Folio-Suite/Folio/issues/125).
+AppKit’s synchronous Revert callback cannot report a successful replacement
+while an asynchronous submission is still pending.
+
 ## Storage and recovery
 
 FolioKit supplies shared document selection and paging. WriteKit owns the
@@ -121,8 +151,8 @@ rename costs.
 [UndoKit 1.1.0](https://github.com/Folio-Suite/UndoKit/releases/tag/1.1.0)
 with the existing Work format and checkpoint browser.
 
-- [Native Versions](https://github.com/Folio-Suite/Folio/issues/125) remains
-  a separate Write responsibility under [#97](https://github.com/Folio-Suite/Folio/issues/97).
+- Finish the native Revert and Versions commands under
+  [#125](https://github.com/Folio-Suite/Folio/issues/125) and [#97](https://github.com/Folio-Suite/Folio/issues/97).
 - [Branch browsing](https://github.com/Folio-Suite/Folio/issues/126) can use
   UndoKit’s paged graph to distinguish retained continuations from the active
   path. WriteKit decides which content it can reconstruct.

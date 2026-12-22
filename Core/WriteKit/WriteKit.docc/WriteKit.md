@@ -211,6 +211,26 @@ in host-owned storage. Pruning schedules and cross-process Work Sessions remain 
 A history-bearing package requires `durable-history-v2` and includes the history
 database and registration in `History/`. Earlier formats are unsupported.
 
+## Restore a saved Work version
+
+For a host-selected local package, settle every editor and call
+``WorkHistorySession/prepareVersionRestoration(from:filePresenter:)``.
+Pass the document as the file presenter for a coordinated read. Keep access to
+the package through acceptance. The selection owns private resource snapshots
+and is bound to the live working identity, revision and generation.
+
+The author can cancel by dropping the ``WorkVersionRestoration``. On confirmation,
+await ``WorkHistorySession/restoreVersion(_:filePresenter:)`` with the same
+presenter. A different authored state creates one undoable change. Its
+``WorkVersionRestoration/origin`` identifies the selected Manuscript and resource
+membership. Equivalent states share this identifier even across filenames.
+An identical state leaves history unchanged.
+
+Recheck the host’s editing and save barriers after any confirmation UI.
+Re-prepare stale selections. Follow normal reconciliation for an unresolved
+delivery. Save the resulting Work through the existing document. The async
+operation does not replace a file or install a different writer.
+
 ## Interrupted private copies
 
 Hosts that offer crash recovery create one ``WorkRecoveryStore`` in a dedicated
@@ -248,6 +268,7 @@ discard of that specific inactive copy. Refresh the list after a stale choice.
 
 ### Durable history and recovery
 
+- ``WorkVersionRestoration``
 - ``WorkRecoveryStore``
 - ``InterruptedWork``
 - ``WorkHistorySession``

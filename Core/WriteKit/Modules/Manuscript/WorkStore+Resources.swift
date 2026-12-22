@@ -299,6 +299,32 @@ final class WorkResourceStore {
   }
 }
 
+extension WorkResourceStore {
+  /// Make the selected version's current dependencies available to a future
+  /// command. Only an accepted edit may change active resource membership.
+  func retainForRestoration(from source: WorkResourceStore) throws {
+    let selected = source.resources
+    try source.validate(selected)
+    let missing = selected.filter { entries[$0.identifier] == nil }
+    guard entries.count + missing.count <= 4_096 else { throw WorkStore.resourceError() }
+    try validate(selected.filter { entries[$0.identifier] != nil })
+    let previous = active
+    defer { active = previous }
+    do {
+      for resource in missing {
+        try Task.checkCancellation()
+        try addExisting(resource, from: source.privateURL(resource.identifier))
+      }
+      try Task.checkCancellation()
+    } catch {
+      for resource in missing where entries[resource.identifier] != nil {
+        try? removeResource(resource.identifier)
+      }
+      throw error
+    }
+  }
+}
+
 extension WorkStore {
   static func resourceError() -> NSError {
     NSError(

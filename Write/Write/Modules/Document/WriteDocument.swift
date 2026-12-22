@@ -24,6 +24,7 @@ import WriteKit
     var countedManuscript: Manuscript?
     var countedResources: [WorkResource]?
     var submissionTail: Task<Void, Never>?
+    var versionSubmission: Task<Void, Error>?
     var submissionsPending = 0
     var submissionError: Error?
     private(set) var initialHistoryOpen: Task<Void, Error>?
@@ -49,21 +50,17 @@ import WriteKit
         hasUndoManager = false
     }
 
-    // AppKit uses in-place autosaving for named documents. It still calls our save
-    // override, which waits for authoritative history before publishing package bytes.
+    // In-place autosaves still pass through the history settlement barrier.
     override static var autosavesInPlace: Bool { true }
 
-    // Native change counts describe accepted edits. Pending asynchronous submissions
-    // must also keep the document dirty so AppKit cannot treat them as already saved.
-    override var isDocumentEdited: Bool {
-        super.isDocumentEdited || submissionsPending > 0 ||
+    // AppKit must account for pending edits before the accepted change count advances.
+    private var hasPendingEdits: Bool {
+        versionSubmission != nil || submissionsPending > 0 ||
             (work.history.map { work.manuscript != $0.committedManuscript } ?? false)
     }
 
-    override var hasUnautosavedChanges: Bool {
-        super.hasUnautosavedChanges || submissionsPending > 0 ||
-            (work.history.map { work.manuscript != $0.committedManuscript } ?? false)
-    }
+    override var isDocumentEdited: Bool { super.isDocumentEdited || hasPendingEdits }
+    override var hasUnautosavedChanges: Bool { super.hasUnautosavedChanges || hasPendingEdits }
 
     // Called by NSDocumentController’s open/create flow. The app’s Main storyboard
     // contains the menus; the editor window is instantiated separately by WriteKit.
@@ -286,9 +283,7 @@ extension WriteDocument {
                         }
                     }
                 }, restored: { [weak self] in
-                    self?.accountCommittedChange(.changeDone)
-                    self?.submittedManuscript = history.committedManuscript
-                    self?.refreshCommittedEditors()
+                    self?.publishRestoration(history)
                 }, reportError: { [weak self] error in self?.reportHistoryError(error) },
                 willRestore: { [weak self] in
                     guard let self, let invocation = self.nativeHistory?.beginExternalOperation() else {
@@ -298,9 +293,7 @@ extension WriteDocument {
                 },
                 restoreFinished: { [weak self] in
                     guard let self, let nativeHistory = self.nativeHistory else { return }
-                    self.accountCommittedChange(.changeDone)
-                    self.submittedManuscript = history.committedManuscript
-                    self.refreshCommittedEditors()
+                    self.publishRestoration(history)
                     if let invocation = self.restorationInvocation {
                         nativeHistory.finishInvocation(invocation, snapshot: self.historySnapshot(history),
                             undoName: "", redoName: "")
@@ -312,6 +305,12 @@ extension WriteDocument {
                 menu.popUp(positioning: nil, at: NSPoint(x: 20, y: contentView.bounds.height - 40), in: contentView)
             } catch { presentError(error) }
         }
+    }
+
+    func publishRestoration(_ history: WorkHistorySession) {
+        accountCommittedChange(.changeDone)
+        submittedManuscript = history.committedManuscript
+        refreshCommittedEditors()
     }
 
     /// Resource commands share native ordering, editing barriers and accepted change counts.
@@ -336,6 +335,7 @@ extension WriteDocument {
 
     /// Settle native text coalescing and wait for every earlier group before saving.
     func flushHistory(waitForNativeIdle: Bool = false) async throws {
+        if let versionSubmission { try await versionSubmission.value }
         if waitForNativeIdle { await awaitNativeIdle() }
         guard let history = work.history else { return }
         if let submissionTail { await submissionTail.value }
@@ -358,7 +358,7 @@ extension WriteDocument {
     // Recheck at the synchronous hook. AppKit can ask for bytes after the async flush.
     func requireSettledInput() throws {
         if let submissionError { throw submissionError }
-        guard !hasMarkedText, submissionsPending == 0 else { throw WorkHistoryError.busy }
+        guard versionSubmission == nil, !hasMarkedText, submissionsPending == 0 else { throw WorkHistoryError.busy }
     }
 
     private func retryRejectedSubmission(_ history: WorkHistorySession) {
