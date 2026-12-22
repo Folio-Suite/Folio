@@ -128,6 +128,11 @@ public struct WorkSaveReport: Sendable {
     self.resourceStore = resourceStore
   }
 
+  convenience init(recovering copy: WorkRecoveryCopy, snapshot: WorkStore.Snapshot, resources: WorkResourceStore) {
+    self.init(identifier: snapshot.identifier, manuscript: snapshot.manuscript, resourceStore: resources)
+    history = WorkHistorySession(work: self, recovering: copy, revision: snapshot.revision)
+  }
+
   /// Open a complete native package supplied as an in-memory file wrapper.
   ///
   /// The wrapper is materialized temporarily and validated through the same path as

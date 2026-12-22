@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 the Folio Project
 // SPDX-License-Identifier: MIT
 
+import CoreData
 import CryptoKit
 import FolioKit
 import Foundation
@@ -214,7 +215,7 @@ final class WorkResourceStore {
     return manifest
   }
 
-  static func read(from packageURL: URL) throws -> WorkResourceStore {
+  static func read(from packageURL: URL, recovering: Bool = false) throws -> WorkResourceStore {
     let manifest = try checkedManifest(at: packageURL)
     let resourceDirectory = packageURL.appendingPathComponent("Resources", isDirectory: true)
     let directoryValues = try resourceDirectory.resourceValues(forKeys: [
@@ -225,10 +226,16 @@ final class WorkResourceStore {
     }
     let names = try FileManager.default.contentsOfDirectory(atPath: resourceDirectory.path)
     let expected = Set(manifest.resources.map(\.identifier))
-    guard names.count == manifest.resources.count, Set(names) == expected,
+    guard expected.count == manifest.resources.count, expected.isSubset(of: names),
       manifest.resources.map(\.identifier) == manifest.resources.map(\.identifier).sorted()
     else {
       throw WorkStore.resourceError()
+    }
+    // Import copies bytes before replacing the manifest. Only a private host
+    // can have an interrupted copy. Leave it in place without adopting it.
+    for name in names where !expected.contains(name) {
+      guard recovering, validIdentifier(name) else { throw WorkStore.resourceError() }
+      try checkRegularFile(resourceDirectory.appendingPathComponent(name))
     }
     let store = WorkResourceStore()
     for entry in manifest.resources {
@@ -316,20 +323,37 @@ extension WorkStore {
       ])
   }
 
-  static func openPackage(at packageURL: URL) throws -> (
+  // A kill during a DELETE-mode transaction can leave a rollback journal.
+  // Let Core Data finish SQLite recovery only on the leased private host.
+  private static func recoverJournal(at storeURL: URL) throws {
+    try WorkResourceStore.checkRegularFile(URL(fileURLWithPath: storeURL.path + "-journal"))
+    guard let size = try storeURL.resourceValues(forKeys: [.fileSizeKey]).fileSize, size > 0 else {
+      throw resourceError()
+    }
+    let coordinator = NSPersistentStoreCoordinator(managedObjectModel: try model())
+    let store = try coordinator.addPersistentStore(
+      ofType: NSSQLiteStoreType, configurationName: nil, at: storeURL,
+      options: [
+        NSSQLitePragmasOption: ["journal_mode": "DELETE"],
+        NSMigratePersistentStoresAutomaticallyOption: false,
+        NSInferMappingModelAutomaticallyOption: false,
+      ])
+    try coordinator.remove(store)
+  }
+
+  static func openPackage(at packageURL: URL, recovering: Bool = false) throws -> (
     snapshot: Snapshot, resources: WorkResourceStore
   ) {
     let values = try packageURL.resourceValues(forKeys: [.isDirectoryKey, .isSymbolicLinkKey])
     guard values.isDirectory == true, values.isSymbolicLink != true else { throw resourceError() }
     let names = Set(try FileManager.default.contentsOfDirectory(atPath: packageURL.path))
-    guard names == ["Work.sqlite", "Package.json", "Resources"]
-      || names == ["Work.sqlite", "Package.json", "Resources", "History"]
-    else {
-      throw resourceError()
-    }
-    let resources = try WorkResourceStore.read(from: packageURL)
+    let required: Set<String> = ["Work.sqlite", "Package.json", "Resources"]
+    let optional = recovering ? "Work.sqlite-journal" : "History"
+    guard names == required || names == required.union([optional]) else { throw resourceError() }
+    let resources = try WorkResourceStore.read(from: packageURL, recovering: recovering)
     let storeURL = packageURL.appendingPathComponent("Work.sqlite")
     try WorkResourceStore.checkRegularFile(storeURL)
+    if recovering && names.contains("Work.sqlite-journal") { try recoverJournal(at: storeURL) }
     let snapshot = try readStore(at: storeURL)
     guard let membership = snapshot.resourceMembership else { throw resourceError() }
     try resources.select(membership)

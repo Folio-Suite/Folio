@@ -3,7 +3,13 @@
 
 import XCTest
 
-private extension XCUIElement {
+@MainActor func testApplication() -> XCUIApplication {
+    let app = XCUIApplication()
+    app.launchEnvironment["FOLIO_TEST_RECOVERY_ID"] = UUID().uuidString
+    return app
+}
+
+extension XCUIElement {
     // Text and checkbox accessibility values have different concrete types.
     var comparableValue: AnyHashable? { value as? AnyHashable }
 }
@@ -15,7 +21,7 @@ private extension XCUIElement {
     }
 
     private func launchDocument() -> XCUIApplication {
-        let app = XCUIApplication()
+        let app = testApplication()
         app.launch()
         app.typeKey("n", modifierFlags: .command)
         return app
@@ -40,7 +46,7 @@ private extension XCUIElement {
         let bundle = Bundle(for: Self.self)
         let version = try XCTUnwrap(bundle.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String)
         let build = try XCTUnwrap(bundle.object(forInfoDictionaryKey: "CFBundleVersion") as? String)
-        let app = XCUIApplication()
+        let app = testApplication()
         app.launchArguments = ["-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
         app.launch()
         defer { app.terminate() }
@@ -216,6 +222,6 @@ private extension XCUIElement {
     }
 
     func testLaunchPerformance() {
-        measure(metrics: [XCTApplicationLaunchMetric()]) { XCUIApplication().launch() }
+        measure(metrics: [XCTApplicationLaunchMetric()]) { testApplication().launch() }
     }
 }

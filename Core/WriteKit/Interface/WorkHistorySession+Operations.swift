@@ -108,6 +108,7 @@ extension WorkHistorySession {
     guard state != committedState else { return }
     let change = WorkHistoryChange(before: committedState, after: state, revision: revision)
     let commands = try writer.commands()
+    try beginRecoverableChange()
     try finish(await commands.submit(WorkHistoryCommand(change, origin: origin)))
   }
 
@@ -119,6 +120,7 @@ extension WorkHistorySession {
   public func undo() async throws {
     guard !omissionPending else { throw WorkHistoryError.busy }
     let session = try await ready().session
+    try beginRecoverableChange()
     try finish(await session.undo())
   }
   /// Request one durable Redo operation in the current history generation.
@@ -128,6 +130,7 @@ extension WorkHistorySession {
   public func redo() async throws {
     guard !omissionPending else { throw WorkHistoryError.busy }
     let session = try await ready().session
+    try beginRecoverableChange()
     try finish(await session.redo())
   }
 
@@ -141,6 +144,7 @@ extension WorkHistorySession {
   public func setRecording(_ mode: HistoryRecordingMode) async throws {
     let advanced = try await ready().session.advanced
     guard canSave else { throw WorkHistoryError.busy }
+    try beginRecoverableChange()
     if mode == .on {
       _ = try advanced.setRecording(.on,
         baseline: try WorkHistoryAdapter.encodeState(committedState),
@@ -282,6 +286,7 @@ extension WorkHistorySession {
     let retention = try await ready().session.advanced
     guard canSave else { throw WorkHistoryError.busy }
     let id = UUID()
+    try beginRecoverableChange()
     _ = try retention.createCheckpoint(
       id: id, name: name,
       state: try WorkHistoryAdapter.encodeState(committedState, group: retention.readIdentity().latestGroupID),
@@ -321,10 +326,12 @@ extension WorkHistorySession {
   }
 
   /// Finish delivered work and release ownership. No further operations are accepted by this session.
-  /// Suspended recovery evidence is retained; an ordinary close removes private
-  /// working storage on a best-effort basis. The Work's saved package is untouched.
+  /// Tracked, unpublished changes remain discoverable on ordinary teardown.
+  /// The Work’s saved package is untouched. Suspended evidence is always retained.
+  /// - Parameter discardingUnsavedChanges: Set only for an authorized native document close.
+  ///   Recovered copies still require publication or explicit discard through the recovery store.
   /// - Throws: Opening or session-close errors. On failure the session is not marked closed.
-  public func close() async throws {
+  public func close(discardingUnsavedChanges: Bool = false) async throws {
     guard !closed else { return }
     if let opening { _ = try await opening.value }
     // Closing detaches the engine. Its final snapshot can no longer tell us
@@ -333,7 +340,13 @@ extension WorkHistorySession {
     try await writer?.close()
     guard !closed else { return }
     closed = true
-    if !preserveRecovery { try? FileManager.default.removeItem(at: directory) }
+    if let copy = recoveryCopy {
+      let resolved = copy.record.generation == nil || (discardingUnsavedChanges && !copy.needsResolution)
+      if !preserveRecovery && resolved { try? copy.lease.remove() }
+      recoveryCopy = nil
+    } else if !preserveRecovery {
+      try? FileManager.default.removeItem(at: directory)
+    }
   }
 
   func stageSave(resources: WorkResourceStore, to destination: URL,

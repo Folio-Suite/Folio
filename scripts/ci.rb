@@ -46,6 +46,9 @@ begin
       '-resultBundlePath', File.join(output, 'Build.xcresult'))
   products = File.join(derived, 'Build/Products', configuration)
   run(File.join(output, 'signing.log'), RbConfig.ruby, 'scripts/check-ci-signing.rb', products)
+  if %w[Write Folio].include?(scheme_name)
+    run(File.join(output, 'recovery.log'), 'bash', 'scripts/check-work-recovery.sh', products)
+  end
   if scheme_name == 'Folio'
     run(File.join(output, 'interfaces.log'), RbConfig.ruby, 'scripts/check-kit-interfaces.rb', products)
     run(File.join(output, 'identity.log'), RbConfig.ruby, 'scripts/release.rb', 'verify', '--products', products)

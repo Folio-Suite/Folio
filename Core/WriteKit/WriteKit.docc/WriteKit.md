@@ -211,6 +211,26 @@ in host-owned storage. Pruning schedules and cross-process Work Sessions remain 
 A history-bearing package requires `durable-history-v2` and includes the history
 database and registration in `History/`. Earlier formats are unsupported.
 
+## Interrupted private copies
+
+Hosts that offer crash recovery create one ``WorkRecoveryStore`` in a dedicated
+local Application Support directory. Call ``WorkRecoveryStore/track(_:named:)``
+on a new or opened Work before its first reconciliation. Pass only the display
+filename, or `nil` for an untitled document. Share the returned session across
+all windows. An untracked session uses temporary storage.
+
+After settlement, capture ``WorkHistorySession/recoverySaveMarker``. Pass that
+marker to ``WorkHistorySession/didPublishRecoverySave(_:named:)`` when the host
+confirms successful publication to its document URL. Skip this step on failed
+saves, staging and exports. Newer edits invalidate an older save marker.
+
+Offer the results of ``WorkRecoveryStore/interruptedWorks()`` at launch or on
+request. ``WorkRecoveryStore/recover(_:)`` returns a reconciled Work for a new
+unsaved document. Recovery uses the existing private databases. On failure,
+leave the copy for retry. Closing an unpublished recovery keeps it available.
+Call ``WorkRecoveryStore/discard(_:)`` only after the author confirms permanent
+discard of that specific inactive copy. Refresh the list after a stale choice.
+
 ## Topics
 
 ### Work snapshots and native packages
@@ -228,6 +248,8 @@ database and registration in `History/`. Earlier formats are unsupported.
 
 ### Durable history and recovery
 
+- ``WorkRecoveryStore``
+- ``InterruptedWork``
 - ``WorkHistorySession``
 - ``WorkHistoryError``
 - ``WorkCheckpoint``

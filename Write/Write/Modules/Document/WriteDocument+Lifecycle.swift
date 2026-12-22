@@ -22,6 +22,7 @@ extension WriteDocument {
                 guard !documentSaveInProgress, nativeHistory?.canAttach ?? true else {
                     throw WorkHistoryError.busy
                 }
+                let marker = history.recoverySaveMarker
                 let publication = try history.beginOmissionPublication()
                 let invocation = nativeHistory?.beginExternalOperation()
                 if nativeHistory != nil && invocation == nil {
@@ -48,6 +49,7 @@ extension WriteDocument {
                     }
                     do {
                         try history.completeOmissionAfterSave(publication)
+                        try history.didPublishRecoverySave(marker, named: url.lastPathComponent)
                         try nativeHistory?.attach(snapshot: historySnapshot(history))
                         completionHandler(nil)
                     } catch {
@@ -89,9 +91,17 @@ extension WriteDocument {
                     saveOperation == .autosaveInPlaceOperation || saveOperation == .autosaveAsOperation
                 try await flushHistory(waitForNativeIdle: automaticSave)
                 guard !documentSaveInProgress else { throw WorkHistoryError.busy }
+                let marker = work.history?.recoverySaveMarker
                 documentSaveInProgress = true
                 super.save(to: url, ofType: typeName, for: saveOperation) { [self] error in
                     documentSaveInProgress = false
+                    let publishes = [.saveOperation, .saveAsOperation, .autosaveInPlaceOperation]
+                        .contains(saveOperation)
+                    if error == nil && publishes {
+                        do {
+                            try work.history?.didPublishRecoverySave(marker, named: url.lastPathComponent)
+                        } catch { reportHistoryError(error) }
+                    }
                     completionHandler(error)
                 }
             } catch { completionHandler(error) }
@@ -132,7 +142,8 @@ extension WriteDocument {
             do {
                 _ = await initialHistoryOpen?.result
                 if let pending { await pending.value }
-                try await history.close()
+                // AppKit has already resolved its save/discard/cancel decision here.
+                try await history.close(discardingUnsavedChanges: !documentSaveInProgress && submissionError == nil)
                 finishClose()
             } catch {
                 closeInProgress = false

@@ -86,6 +86,49 @@ used the same Mac and toolchain on 2026-12-21.
   the latter and repeated the same operations. This checks the existing
   Work representation on synthetic data.
 
-These checks exclude physical input-method interaction, Intel execution,
-installed or signed standalone runtime tests for the typed writer, and
-process-interruption discovery under [#124](https://github.com/Folio-Suite/Folio/issues/124).
+The typed writer checks above exclude physical input-method interaction,
+Intel execution, installed or signed standalone runtime tests for the typed
+writer, and the separate interruption tests below.
+
+## Interrupted Work recovery
+
+Local [#124](https://github.com/Folio-Suite/Folio/issues/124) verification
+used the same Mac and toolchain. After building the Debug test products,
+run `bash scripts/check-work-recovery.sh "$DERIVED_DATA/Build/Products/Debug"`.
+The probe uses a disposable directory, launches independent processes and
+checks that each interrupted writer exits by SIGKILL.
+
+| Interruption or fault | Observed after restart |
+| --- | --- |
+| Immediately before the host transaction | No receipt. Recovery refused editing, kept revision zero and left the copy for explicit discard. |
+| After Core Data saved the edit and receipt, before returning to UndoKit | One import at revision one. Undo removed it and Redo restored the same bytes. |
+| After History finalized an untitled Work | The same single import and Undo depth survived restart. |
+| Damaged finalized receipt with the original token and fingerprint | Recovery refused the copy and preserved the accepted import at revision one. |
+
+All four cases passed. The probe removes the source asset before recovery,
+checks that an active copy is invisible to a second process and reopens a
+separately saved result. The damaged-receipt case initially admitted the
+Work when only the fingerprint was checked. The reader now decodes the
+accepted outcome and validates its generation, sequence and member identities.
+
+WriteKit tests exercise duplicate packages, stale choices, cancellation,
+an older save completing after a new edit, missing receipts and History,
+damaged retained resources, a symbolic link and an interrupted import.
+The latter leaves an unlisted file and an empty rollback journal. Ordinary
+saved packages still reject extra files. The native document test fails a
+Save As, checks the original database byte-for-byte, then saves a recovered
+copy separately and reopens it with Undo.
+
+The Write UI test relaunches after a settled paragraph edit, chooses **Later**,
+cancels discard, reopens recovery from the File menu and checks Undo and Redo.
+Debug test launches use isolated recovery directories.
+
+The signed Folio run on arm64 passed all 116 non-UI tests and the recovery
+UI test. Other UI suites were excluded. The CI signing check, 44 Ruby tests
+(294 assertions), localization check and Core DocC build also passed locally.
+The unsigned universal build checked both architectures, public Kit interfaces
+and the three standalone apps. Intel runtime behavior remains untested.
+
+These tests cover process interruption at the specified boundaries. They do
+not simulate power loss, a torn SQLite write, unsubmitted typing or live
+input-method composition.

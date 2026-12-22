@@ -80,7 +80,12 @@ struct WorkHistoryRegistration: Codable {
 @MainActor public final class WorkHistorySession {
   static let family = "app.foliosuite.work.edits"
   weak var work: Work?
-  let directory: URL
+  var directory: URL
+  var recoveryCopy: WorkRecoveryCopy?
+  #if DEBUG
+  enum InterruptionPoint: String { case beforeHostSave, afterHostSave }
+  var interruptionProbe: ((InterruptionPoint) -> Void)?
+  #endif
   let registration: WorkHistoryRegistration
   let openMode: HistoryOpenMode
   var revision: Int64 = 0
@@ -165,6 +170,17 @@ struct WorkHistoryRegistration: Codable {
   var hostDirectory: URL { directory.appendingPathComponent("Host") }
   var hostStore: URL { hostDirectory.appendingPathComponent("Work.sqlite") }
   var historyStore: URL { directory.appendingPathComponent("History.sqlite") }
+
+  init(work: Work, recovering copy: WorkRecoveryCopy, revision: Int64) {
+    self.work = work
+    self.revision = revision
+    committed = work.manuscript
+    committedResources = work.resources
+    directory = copy.lease.data
+    registration = copy.record.registration
+    recoveryCopy = copy
+    openMode = .existing
+  }
 
   init(work: Work, packageURL: URL?, baseline: URL? = nil) throws {
     self.work = work

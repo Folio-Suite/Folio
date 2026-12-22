@@ -8,7 +8,7 @@ import XCTest
 
     func testLaunch() {
         continueAfterFailure = false
-        let app = XCUIApplication()
+        let app = testApplication()
         app.launch()
         let attachment = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
         attachment.name = "Launch Screen"

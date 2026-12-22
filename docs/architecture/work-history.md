@@ -26,6 +26,39 @@ new edit with the checkpoint as its origin. Undo recovers the displaced Work.
 A newer accepted edit or generation invalidates the preview. Native input must
 settle before the history menu opens and before the host admits restoration.
 
+## Interrupted Works
+
+After an interruption, Write offers each inactive copy at launch. Identify a
+copy by its filename or **Untitled Work**, the time its unsaved changes began
+and a short identifier. **Later** leaves the copy available under
+**File → Recover Interrupted Works…**. **Discard…** requires confirmation.
+
+**Recover** opens an edited, untitled document. Choose where to save it.
+Write never uses the display name to locate or replace a saved original.
+Closing a recovered document without saving leaves the copy available for
+another attempt. A failed save or cancelled discard leaves it available too.
+
+[WriteKit](../../Core/WriteKit/Interface/WorkRecoveryStore.swift) keeps each
+private host, its resource snapshots and its History database together under
+Application Support. Opening duplicate packages creates independent working
+identities. A directory lock excludes active writers across processes.
+Recovery and discard recheck the identity and the selected attempt under
+that lock. An earlier selection cannot discard a newly recovered copy.
+
+Before delivering a change, WriteKit marks its generation pending on disk.
+On restart it opens the existing History with the same working identity,
+validates retained resources and checks accepted host tokens against UndoKit.
+Receipt reconciliation and settlement must finish before an editor can open.
+A missing receipt cannot authorize replay. Missing History, damaged bytes or
+conflicting evidence leave the copy unresolved. An unreadable registration
+is left in place and excluded from automatic recovery.
+
+Successful document publication clears the pending state only if no newer
+change has begun. Staging, Save a Copy and autosaving elsewhere leave it
+pending. Discovery can remove clean, inactive working directories. This
+protocol covers submitted changes. Text still in an input method or waiting
+for submission can be lost.
+
 ## Storage and recovery
 
 FolioKit supplies shared document selection and paging. WriteKit owns the
@@ -88,9 +121,8 @@ rename costs.
 [UndoKit 1.1.0](https://github.com/Folio-Suite/UndoKit/releases/tag/1.1.0)
 with the existing Work format and checkpoint browser.
 
-- [Interrupted copies](https://github.com/Folio-Suite/Folio/issues/124) and
-  [native Versions](https://github.com/Folio-Suite/Folio/issues/125) remain
-  Write responsibilities under [#97](https://github.com/Folio-Suite/Folio/issues/97).
+- [Native Versions](https://github.com/Folio-Suite/Folio/issues/125) remains
+  a separate Write responsibility under [#97](https://github.com/Folio-Suite/Folio/issues/97).
 - [Branch browsing](https://github.com/Folio-Suite/Folio/issues/126) can use
   UndoKit’s paged graph to distinguish retained continuations from the active
   path. WriteKit decides which content it can reconstruct.

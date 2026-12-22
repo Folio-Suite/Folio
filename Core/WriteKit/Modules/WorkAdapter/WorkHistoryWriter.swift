@@ -19,7 +19,19 @@ import UndoKit
     let configuration = HistorySessionConfiguration(
       historyURL: history.historyStore, scope: history.registration.scope,
       workingIdentity: history.registration.workingIdentity, mode: history.openMode)
-    session = await sessions.open(configuration: configuration, lease: adapter, operations: [operation.erased])
+    let operations = [operation.erased]
+    if let generation = history.recoveryCopy?.record.generation, history.openMode == .existing {
+      let registration = history.registration
+      let url = history.hostStore
+      session = await sessions.open(documentURL: url, mode: .existing, lease: adapter) {
+        HistorySessionSetup(configuration: configuration, operations: operations, acceptedTokens: { current in
+          guard generation == current else { throw WorkHistoryError.invalidPackage }
+          return try WorkStore.acceptedTokens(at: url, registration: registration, generation: current)
+        })
+      }
+    } else {
+      session = await sessions.open(configuration: configuration, lease: adapter, operations: operations)
+    }
     if let issue = session.status.issue {
       await session.close()
       throw issue

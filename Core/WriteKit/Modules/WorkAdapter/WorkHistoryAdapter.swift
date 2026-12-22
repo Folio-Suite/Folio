@@ -100,12 +100,18 @@ private struct WorkHistoryEvidence: Codable {
       let evidence = WorkHistoryEvidence(
         generation: token.generation, sequence: token.sequence,
         effects: prepared.effects.map { WorkHistoryStoredEffect(member: $0.memberID, change: $0.redo) })
+      #if DEBUG
+      session.interruptionProbe?(.beforeHostSave)
+      #endif
       try WorkStore.commitHistory(
         at: session.hostStore, workIdentifier: work.identifier,
         change: .init(revision: session.revision, edits: edits, resources: prepared.state.resources),
         receipt: WorkStore.HistoryReceipt(
           commandID: token.command, fingerprint: Self.receiptFingerprint(token),
           accepted: true, evidence: try PropertyListEncoder().encode(evidence)))
+      #if DEBUG
+      session.interruptionProbe?(.afterHostSave)
+      #endif
       session.revision += 1
       adoptAcceptedState(prepared.state, session: session, work: work)
       return proposal.outcome
@@ -201,7 +207,20 @@ private struct WorkHistoryEvidence: Codable {
       resources: session.resourceReferences(for: change))
   }
 
-  private static func receiptFingerprint(_ token: HistoryToken) -> String {
+  // An accepted row must still contain a readable outcome, even after
+  // finalization. Recover the sequence from the evidence and check the same
+  // fingerprint used at delivery rather than parsing it as a second authority.
+  nonisolated static func acceptedToken(command: UUID, scope: UUID, generation: UUID,
+                                        fingerprint: String, data: Data) throws -> HistoryToken {
+    let evidence = try PropertyListDecoder().decode(WorkHistoryEvidence.self, from: data)
+    let token = HistoryToken(scope: scope, generation: generation, sequence: evidence.sequence, command: command)
+    guard evidence.generation == generation, fingerprint == receiptFingerprint(token),
+      !evidence.effects.isEmpty, Set(evidence.effects.map(\.member)).count == evidence.effects.count
+    else { throw WorkHistoryError.invalidPackage }
+    return token
+  }
+
+  private nonisolated static func receiptFingerprint(_ token: HistoryToken) -> String {
     token.scope.uuidString + ":" + token.generation.uuidString + ":" + String(token.sequence)
   }
 }

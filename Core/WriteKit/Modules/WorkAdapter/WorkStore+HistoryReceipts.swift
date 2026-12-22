@@ -4,6 +4,7 @@
 import CoreData
 import FolioKit
 import Foundation
+import UndoKit
 
 extension WorkStore {
   /// Remove obsolete command evidence from a closed staged or reset host store.
@@ -109,6 +110,35 @@ extension WorkStore {
     }
     try coordinator.remove(store)
     removed = true
+  }
+
+  /// Collect only accepted identities. UndoKit compares these to finalized and
+  /// pending tokens before reopening the original working pair.
+  static func acceptedTokens(at storeURL: URL, registration: WorkHistoryRegistration,
+                             generation: UUID) throws -> Set<HistoryToken> {
+    let coordinator = NSPersistentStoreCoordinator(managedObjectModel: try model())
+    let store = try coordinator.addPersistentStore(
+      ofType: NSSQLiteStoreType, configurationName: nil, at: storeURL,
+      options: [NSReadOnlyPersistentStoreOption: true, NSSQLitePragmasOption: ["journal_mode": "DELETE"]])
+    defer { try? coordinator.remove(store) }
+    let context = NSManagedObjectContext(concurrencyType: .privateQueueConcurrencyType)
+    context.persistentStoreCoordinator = coordinator
+    return try context.performAndWait {
+      let request = WorkHistoryReceiptRecord.fetchRequest()
+      request.predicate = NSPredicate(format: "accepted == YES")
+      request.fetchBatchSize = 128
+      var tokens = Set<HistoryToken>()
+      for receipt in try context.fetch(request) {
+        guard receipt.workIdentifier == registration.work, let raw = receipt.commandID,
+          let command = UUID(uuidString: raw), let fingerprint = receipt.fingerprint,
+          let evidence = receipt.evidence else { throw WorkHistoryError.invalidPackage }
+        let token = try WorkHistoryAdapter.acceptedToken(
+          command: command, scope: registration.scope, generation: generation,
+          fingerprint: fingerprint, data: evidence)
+        guard tokens.insert(token).inserted else { throw WorkHistoryError.invalidPackage }
+      }
+      return tokens
+    }
   }
 
   /// A missing receipt is unresolved to the host; it never proves rejection.

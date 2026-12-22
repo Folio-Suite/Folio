@@ -23,6 +23,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     func applicationDidFinishLaunching(_ notification: Notification) {
         emphasisMenuItem.image = FormattingImages.emphasis
         strongEmphasisMenuItem.image = FormattingImages.strongEmphasis
+        Task { await WriteRecovery.shared.review(onLaunch: true) }
+    }
+
+    @IBAction func recoverInterruptedWorks(_ sender: Any?) {
+        Task { await WriteRecovery.shared.review(onLaunch: false) }
     }
 
     // Opts into secure coding for AppKit’s restorable UI state. Document content
