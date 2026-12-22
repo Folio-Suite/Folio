@@ -5,7 +5,7 @@ SPDX-License-Identifier: MIT
 
 # Working on Folio
 
-Clone Folio normally. The four domain frameworks and their unit tests live under `Core/`. TypographyKit is the fifth Suite-owned framework. Xcode resolves the signed UndoKit 1.0.0 build 5 XCFramework through [UndoKit](Packages/UndoKit/Package.swift) on the first build.
+Clone Folio normally. The four domain frameworks and their unit tests live under `Core/`. TypographyKit is the fifth Suite-owned framework. Xcode resolves the signed UndoKit 1.1.0 build 8 XCFramework through [UndoKit](Packages/UndoKit/Package.swift) on the first build.
 
 Open **Folio.xcworkspace**. Use the shared **Write**, **Research**, or **Composer** scheme to run an application, **Core** for the four domain frameworks, and **Folio** for the entire Suite. Each app uses all six frameworks. See [ADR 0021](docs/adr/0021-signed-undokit-binary.md) for the shared and standalone layouts.
 

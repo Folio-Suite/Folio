@@ -49,6 +49,9 @@ import XCTest
         let source = directory.appendingPathComponent("Figure.dat")
         try Data("Retained figure".utf8).write(to: source)
         let document = WriteDocument()
+        document.historyErrorHandler = { error in
+            XCTFail("Unexpected document history error: \(error)")
+        }
         document.makeWindowControllers()
         defer { document.close() }
         try await document.flushHistory()
@@ -56,6 +59,9 @@ import XCTest
         XCTAssertTrue(document.isDocumentEdited)
         try await save(document, to: url)
         let reopened = try WriteDocument(contentsOf: url, ofType: workDocumentType)
+        reopened.historyErrorHandler = { error in
+            XCTFail("Unexpected document history error: \(error)")
+        }
         reopened.makeWindowControllers()
         defer { reopened.close() }
         try await reopened.flushHistory()

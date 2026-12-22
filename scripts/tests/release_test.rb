@@ -49,7 +49,7 @@ class ReleaseTest < Minitest::Test
     output
   end
 
-  def make_products(suite_version: '0.1.0', suite_build: '1', binary: ['1.0.0', '5'])
+  def make_products(suite_version: '0.1.0', suite_build: '1', binary: ['1.1.0', '8'])
     products = File.join(@temporary, 'Products')
     bundles = %w[Write.app Research.app Composer.app FolioKit.framework WriteKit.framework ResearchKit.framework ComposerKit.framework UndoKit.framework TypographyKit.framework]
     bundles += %w[Write Research Composer].map { |app| "#{app}.app/Contents/XPCServices/#{app}XPCService.xpc" }
@@ -193,11 +193,11 @@ class ReleaseTest < Minitest::Test
     bundles.each do |bundle|
       path = File.join(products, bundle, 'Resources/Info.plist')
       original = File.read(path)
-      File.write(path, original.sub('<string>1.0.0</string>', '<string>0.2.0</string>'))
+      File.write(path, original.sub('<string>1.1.0</string>', '<string>0.2.0</string>'))
       output, status = cli('verify', '--products', products)
       refute status.success?, output
       assert_includes output, bundle
-      assert_includes output, 'expected 1.0.0 (5)'
+      assert_includes output, 'expected 1.1.0 (8)'
       File.write(path, original)
     end
   end

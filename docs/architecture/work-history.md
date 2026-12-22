@@ -3,7 +3,7 @@ SPDX-FileCopyrightText: 2026 the Folio Project
 SPDX-License-Identifier: MIT
 -->
 
-# Work history on UndoKit 1.0
+# Work history on UndoKit 1.1
 
 ## Compare and recover
 
@@ -57,24 +57,27 @@ the comparison transposes the relationships. If the chain is missing, Write can
 still compare complete snapshots and lets the author choose a destination.
 No chronological checkpoint ordering is interpreted as branch topology.
 
-See the [local verification record](../verification/undokit-1.0.md) for build coverage and measured rename costs.
+See the [1.1 verification record](../verification/undokit-1.1.md) for current
+coverage. The [1.0 baseline](../verification/undokit-1.0.md) includes measured
+rename costs.
 
-## Upstream dependencies
+## Integration work
 
-The [binary release](../adr/0021-signed-undokit-binary.md) supports the
-checkpoint browser. Three proposals are candidates for UndoKit 1.1.
+[UndoKit 1.1.0](https://github.com/Folio-Suite/UndoKit/releases/tag/1.1.0)
+provides the APIs below. Updating the signed binary leaves the existing
+HistoryEngine writer, Work format and checkpoint browser in place.
 
-- [#159](https://github.com/Folio-Suite/UndoKit/issues/159) would supply branch
-  ancestry, tips, active position, recoverability and gaps for the same browser.
-  UndoKit owns that graph. Research and Composer need editable documents and
-  durable history before adopting the browser.
-- [#160](https://github.com/Folio-Suite/UndoKit/issues/160) would supply typed
-  reconstruction and exact precommit effect checks. [#161](https://github.com/Folio-Suite/UndoKit/issues/161)
-  would allow coordinated synchronous capture for idle typed sessions. Verify
-  both capabilities, including failed saves and retry, before switching the
-  single writer to a typed HistorySession.
+- [Typed sessions](https://github.com/Folio-Suite/Folio/issues/123) must preserve
+  receipt handling, validate grouped effects before committing, decode recovery
+  effects and coordinate synchronous package writes through one writer.
+- [Interrupted copies](https://github.com/Folio-Suite/Folio/issues/124) and
+  [native Versions](https://github.com/Folio-Suite/Folio/issues/125) remain
+  Write responsibilities under [#97](https://github.com/Folio-Suite/Folio/issues/97).
+- [Branch browsing](https://github.com/Folio-Suite/Folio/issues/126) can use
+  UndoKit’s paged graph to distinguish retained continuations from the active
+  path. WriteKit decides which content it can reconstruct.
+- [Editor bindings](https://github.com/Folio-Suite/Folio/issues/127) are a
+  prototype decision. Write still owns live editing and native command routing.
 
-[#162](https://github.com/Folio-Suite/UndoKit/issues/162) is an investigation
-of host-owned AppKit editors. Production adoption requires a separate decision.
-[Folio #97](https://github.com/Folio-Suite/Folio/issues/97) tracks interrupted
-working-copy discovery and native Versions restoration.
+[Lifecycle qualification](https://github.com/Folio-Suite/Folio/issues/128)
+covers these workflows together after integration.

@@ -130,6 +130,7 @@ extension WriteDocument {
         let pending = submissionTail
         Task { @MainActor [self] in
             do {
+                _ = await initialHistoryOpen?.result
                 if let pending { await pending.value }
                 try await history.close()
                 finishClose()
