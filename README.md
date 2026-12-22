@@ -7,7 +7,7 @@ SPDX-License-Identifier: MIT
 
 A native macOS Suite for creating and publishing complex, technical, or large-scale Works.
 
-Open **Folio.xcworkspace** to build Write, Research, and Composer. The Suite owns FolioKit, WriteKit, ResearchKit, ComposerKit, and TypographyKit. SwiftPM resolves the signed [UndoKit 1.0.0 build 5](https://github.com/Folio-Suite/UndoKit/releases/tag/1.0.0) XCFramework. [ADR 0021](docs/adr/0021-signed-undokit-binary.md) describes how the Suite and standalone apps load it.
+Open **Folio.xcworkspace** to build Write, Research, and Composer. The Suite owns FolioKit, WriteKit, ResearchKit, ComposerKit, and TypographyKit. SwiftPM resolves the signed [UndoKit 1.1.0 build 8](https://github.com/Folio-Suite/UndoKit/releases/tag/1.1.0) XCFramework. [ADR 0021](docs/adr/0021-signed-undokit-binary.md) describes how the Suite and standalone apps load it.
 
 In Write, use **Edit → History** to create a checkpoint or compare earlier drafts. [Work history](docs/architecture/work-history.md) covers paragraph recovery, Content Unit and Work restoration, and the current limits on browsing. TypographyKit provides controlled composition and ComposerKit has a typography preview. The [roadmap](docs/plans/accepted-backlog.md) tracks later capabilities.
 

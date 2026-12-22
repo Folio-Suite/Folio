@@ -11,7 +11,7 @@ UndoKit keeps its source, releases and history contracts in its own repository.
 
 ## Decision
 
-Folio pins [UndoKit 1.0.0 build 5](https://github.com/Folio-Suite/UndoKit/releases/tag/1.0.0)
+Folio pins [UndoKit 1.1.0 build 8](https://github.com/Folio-Suite/UndoKit/releases/tag/1.1.0)
 in [a local Swift package](../../Packages/UndoKit/Package.swift).
 SwiftPM resolves and checks the published ZIP on a normal workspace build.
 The Core project references the package for resolution. WriteKit stages its

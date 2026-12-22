@@ -8,7 +8,7 @@ SPDX-License-Identifier: MIT
 `Config/Version.xcconfig` supplies **0.1.0 (1)** to Write, Research, Composer,
 the five Folio-owned frameworks, and all three bundled XPC services. The native
 About panels use this standard bundle metadata. Mixed Suite versions remain
-unsupported. The sixth framework, UndoKit, retains its independent release identity **1.0.0 (5)**.
+unsupported. The sixth framework, UndoKit, retains its independent release identity **1.1.0 (8)**.
 
 Builds, tests, and archives do not allocate numbers or modify tracked source.
 The former scheme pre-action and counter script have been removed. Change the

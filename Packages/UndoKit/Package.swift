@@ -11,8 +11,8 @@ let package = Package(
     targets: [
         .binaryTarget(
             name: "UndoKit",
-            url: "https://github.com/Folio-Suite/UndoKit/releases/download/1.0.0/UndoKit-1.0.0-build5.xcframework.zip",
-            checksum: "2cab934cb8a280391064415abaa5a4d1b9697a5b37501182024a0c4c00b12e7c"
+            url: "https://github.com/Folio-Suite/UndoKit/releases/download/1.1.0/UndoKit-1.1.0-build8.xcframework.zip",
+            checksum: "09597fba23b01d1dfe15d5831f1aee968544b711f4ba5090dc88414a727e438d"
         ),
     ]
 )

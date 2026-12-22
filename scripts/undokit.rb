@@ -11,15 +11,15 @@ require 'tmpdir'
 module UndoKit
   TEAM = 'FT9KDL728H'.freeze
   CERTIFICATE = 'b2cb2851074eb70fbdf5f64410606c83341d088f7874934f565f429eb0cef6b8'.freeze
-  CDHASH = '0cfdd898209062d42fad408da33dd4319883fa0017126ddd6a7f4b2e5a354f68'.freeze
-  SHA256 = '2cab934cb8a280391064415abaa5a4d1b9697a5b37501182024a0c4c00b12e7c'.freeze
-  URL = 'https://github.com/Folio-Suite/UndoKit/releases/download/1.0.0/UndoKit-1.0.0-build5.xcframework.zip'.freeze
-  UUIDS = %w[621592FA-49C5-3ED8-AC78-714072FBC39F C805E514-1B7C-3E4D-ACCA-C939DAB3DEA0].freeze
+  CDHASH = '1edb6563c51cfecb471ba970932279ad253bd6d11c4ac31cb52b09d2ae18f005'.freeze
+  SHA256 = '09597fba23b01d1dfe15d5831f1aee968544b711f4ba5090dc88414a727e438d'.freeze
+  URL = 'https://github.com/Folio-Suite/UndoKit/releases/download/1.1.0/UndoKit-1.1.0-build8.xcframework.zip'.freeze
+  UUIDS = %w[C7474B7B-9712-3D23-AE25-29288D1AA215 C9C809CA-B938-3A1B-A195-616094EA6F15].freeze
   module_function
 
   def identity
-    { 'revision' => 'e77cb0969bf62cac0e577af2b0f3a1b15a92c132', 'tag' => '1.0.0',
-      'version' => '1.0.0', 'build' => '5', 'url' => URL, 'sha256' => SHA256,
+    { 'revision' => 'b3bddbc8d85917e862b01da6b2560d8a6fc3d0ed', 'tag' => '1.1.0',
+      'version' => '1.1.0', 'build' => '8', 'url' => URL, 'sha256' => SHA256,
       'team' => TEAM, 'certificate' => CERTIFICATE, 'cdhash' => CDHASH, 'uuids' => UUIDS }
   end
 
