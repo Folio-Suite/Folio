@@ -26,7 +26,7 @@ import WriteKit
     var submissionTail: Task<Void, Never>?
     var submissionsPending = 0
     var submissionError: Error?
-    private var initialHistoryOpening = false
+    private(set) var initialHistoryOpen: Task<Void, Error>?
     private var initialHistoryInvocation: UUID?
     private var restorationInvocation: UUID?
     private var refreshingFromHistory = false
@@ -71,13 +71,14 @@ import WriteKit
         let history: WorkHistorySession
         do { history = try work.enableHistory() } catch { presentError(error); return }
         let router = nativeHistory ?? WorkNativeHistoryRouter()
-        nativeHistory = router
+        if nativeHistory == nil {
+            nativeHistory = router
+            configure(router: router, history: history)
+            beginInitialHistoryOpen(history, router: router)
+        }
         if submittedManuscript == nil { submittedManuscript = history.committedManuscript }
         if countedManuscript == nil { countedManuscript = history.committedManuscript }
         if countedResources == nil { countedResources = work.resources }
-        configure(router: router, history: history)
-        initialHistoryOpening = true
-        initialHistoryInvocation = router.beginExternalOperation()
         let editor = ManuscriptViewController.make(work: work, undoManager: router.undoManager)
         editor.workDidChange = { [weak self] in
             self?.nativeHistory?.noteProvisionalEdit()
@@ -90,30 +91,30 @@ import WriteKit
         controller.window?.center()
         addWindowController(controller)
         editor.setSemanticEditingBlocked(router.isEditingBlocked)
-        // Showing an editor is not proof that interrupted history has reconciled.
-        // The router keeps semantic editing blocked until this asynchronous step settles.
-        Task { @MainActor [weak self] in
-            do {
-                try await history.reconcile()
-                self?.finishInitialHistoryOpen(history, router: router)
-            } catch {
-                self?.reportHistoryError(error)
-                if let snapshot = self?.historySnapshot(history),
-                   snapshot.scope != nil, snapshot.generation != nil,
-                   let invocation = self?.initialHistoryInvocation {
-                    router.finishInvocation(invocation, snapshot: snapshot)
-                    self?.initialHistoryInvocation = nil
-                    self?.initialHistoryOpening = false
-                }
-            }
-        }
     }
-
 }
 
 // MARK: - Native history coordination
 
 extension WriteDocument {
+    // The first window and an immediate Save must await the same reconciliation.
+    // A second recovery request during session settlement would fail admission.
+    private func beginInitialHistoryOpen(_ history: WorkHistorySession, router: WorkNativeHistoryRouter) {
+        initialHistoryInvocation = router.beginExternalOperation()
+        initialHistoryOpen = Task { @MainActor [weak self] in
+            defer {
+                self?.initialHistoryOpen = nil
+                self?.finishInitialHistoryOpen(history, router: router)
+            }
+            do {
+                try await history.reconcile()
+            } catch {
+                self?.reportHistoryError(error)
+                throw error
+            }
+        }
+    }
+
     // The native UndoManager synchronously invokes router callbacks, while durable
     // history may suspend. The router’s invocation/barrier state spans that gap.
     private func configure(router: WorkNativeHistoryRouter, history: WorkHistorySession) {
@@ -136,12 +137,11 @@ extension WriteDocument {
     }
 
     private func finishInitialHistoryOpen(_ history: WorkHistorySession, router: WorkNativeHistoryRouter) {
-        guard initialHistoryOpening else { return }
-        initialHistoryOpening = false
-        if let invocation = initialHistoryInvocation {
-            router.finishInvocation(invocation, snapshot: historySnapshot(history))
-            initialHistoryInvocation = nil
-        }
+        guard let invocation = initialHistoryInvocation else { return }
+        let snapshot = historySnapshot(history)
+        guard snapshot.scope != nil, snapshot.generation != nil else { return }
+        initialHistoryInvocation = nil
+        router.finishInvocation(invocation, snapshot: snapshot)
     }
 
     func historySnapshot(_ history: WorkHistorySession) -> HistorySnapshot {
@@ -337,7 +337,11 @@ extension WriteDocument {
         if waitForNativeIdle { await awaitNativeIdle() }
         guard let history = work.history else { return }
         if let submissionTail { await submissionTail.value }
-        try await history.reconcile()
+        if let initialHistoryOpen {
+            try await initialHistoryOpen.value
+        } else {
+            try await history.reconcile()
+        }
         if waitForNativeIdle { await awaitNativeIdle() }
         if let nativeHistory { finishInitialHistoryOpen(history, router: nativeHistory) }
         retryRejectedSubmission(history)

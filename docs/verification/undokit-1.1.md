@@ -24,6 +24,23 @@ writer and existing Work format.
   development signing in separate DerivedData for all three apps.
 - All 44 Ruby tests in `scripts/tests` passed with 294 assertions.
 
+## Write history on open
+
+Both [the first run](https://github.com/Folio-Suite/Folio/actions/runs/50938431099/job/157248241348)
+and [the retry](https://github.com/Folio-Suite/Folio/actions/runs/50938431099/job/157265018355)
+of `9ff306c` timed out during the resource-only Undo/Redo test. Neither log
+captured a stack trace. A separate arm64 probe reproduced a race when an
+immediate Undo followed two overlapping reconciliation calls. The opening
+task reported `busy` in 7 of 500 trials. Waiting for one shared task passed
+500 trials and 200 separate resource import, save, reopen and Undo/Redo cycles.
+
+Write now waits for that task before flushing or closing the document.
+The test reports unexpected history errors to XCTest on both documents.
+After the change, the signed Write test passed 20 consecutive iterations
+and all 104 non-UI tests passed on the same Mac. To repeat the focused run,
+use the Folio scheme with `-test-iterations 20` and
+`-only-testing:WriteTests/WriteHistoryTests/testResourceOnlyNativeUndoRedoAfterReopenCountsAcceptedChanges`.
+
 ## Execution on arm64
 
 The Folio scheme passed 83 framework tests and 21 application tests in the
